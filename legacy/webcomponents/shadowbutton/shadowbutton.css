@@ -1,0 +1,26 @@
+body { --surface: #f0eaff; }
+.shadowBtn {
+    position: relative;
+    border: 0;
+    border-radius: .8rem;
+    padding: 1rem 2rem;
+    background: #5d37b3;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+    transition: transform .28s;
+}
+/* Keep the shadow on the ground as the button rises. */
+.shadowBtn::before {
+    content: "";
+    position: absolute;
+    inset: 100% 5% auto;
+    height: .5rem;
+    background: #3e188966;
+    filter: blur(.35rem);
+    transition: transform .28s, opacity .28s;
+    pointer-events: none;
+}
+.shadowBtn:hover { background: #492495; }
+.shadowBtn[aria-pressed="true"] { transform: translateY(-.75rem); }
+.shadowBtn[aria-pressed="true"]::before { transform: translateY(.75rem) scaleX(1.15); opacity: .6; }

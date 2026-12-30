@@ -10,12 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="/static/icons/monogram.svg">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/static/fonts/manrope.woff2">
   
-  <script>
-    try {
-      const theme = localStorage.getItem('portfolio-theme');
-      if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
-    } catch { /* Use the default palette. */ }
-  </script>
+  <script src="/static/js/theme.js"></script>
   <link rel="stylesheet" href="/static/css/styles.css">
   <script defer src="/static/js/scripts.js"></script>
   

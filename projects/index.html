@@ -4,18 +4,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore Dave Null’s portfolio, including five interactive local business website demos.">
+  <meta name="description" content="Explore Dave Null’s portfolio, including Puzzle, Web Components and five local business websites.">
   <title>Projects · Dave Null</title>
   <link rel="canonical" href="https://davenull311.github.io/projects/">
   <link rel="icon" type="image/svg+xml" href="/static/icons/monogram.svg">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/static/fonts/manrope.woff2">
   
-  <script>
-    try {
-      const theme = localStorage.getItem('portfolio-theme');
-      if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
-    } catch { /* Use the default palette. */ }
-  </script>
+  <script src="/static/js/theme.js"></script>
   <link rel="stylesheet" href="/static/css/styles.css">
   <script defer src="/static/js/scripts.js"></script>
   
@@ -71,8 +66,51 @@
   <article class="panel page">
     <header class="page-heading"><h1>Projects</h1></header>
     <div class="page-body">
+  <div class="project-grid">
   
-    <section class="project" id="local-websites">
+    <section class="project interactive" id="puzzle">
+      <h2>Puzzle</h2>
+      <p>Piece together a photograph or turn your live camera feed into a jigsaw.</p>
+      <ul class="stack" aria-label="Technologies">
+        <li>JavaScript</li><li>Canvas</li><li>MediaDevices</li>
+      </ul>
+
+      
+      
+        <a class="button primary" href="/legacy/puzzle/puzzle.html">
+          Play Puzzle 
+  <svg class="icon icon-arrow" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+      
+      
+        <details><summary>How I built it</summary><p>Each pair of neighbors shares one curved edge. The board remembers placed pieces by position, so rotating a phone keeps the game intact.</p></details>
+      
+    </section>
+  
+    <section class="project interactive" id="webcomponents">
+      <h2>Web Components</h2>
+      <p>Try nine interactive examples, from an animated checkbox to a lighthouse at dusk.</p>
+      <ul class="stack" aria-label="Technologies">
+        <li>HTML</li><li>CSS</li><li>JavaScript</li>
+      </ul>
+
+      
+      
+        <a class="button primary" href="/legacy/webcomponents/index.html">
+          Explore components 
+  <svg class="icon icon-arrow" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+      
+      
+        <details><summary>How I built it</summary><p>Each example runs in its own document so its styles stay independent. Open a demo on its own or follow the links to its HTML and CSS.</p></details>
+      
+    </section>
+  
+    <section class="project showcase" id="local-websites">
       <h2>Local Business Websites</h2>
       <p>I built five sites with one shared TypeScript library. Try a service request, compare landscaping projects or plan a stay for your dog. The businesses are fictional and all requests are simulated.</p>
       <ul class="stack" aria-label="Technologies">
@@ -145,6 +183,7 @@
       
     </section>
   
+  </div>
 </div>
   </article>
 

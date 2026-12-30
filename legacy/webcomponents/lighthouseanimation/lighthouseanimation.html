@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lighthouse · Dave Null</title>
+    <link rel="stylesheet" href="../demo.css">
+    <link rel="stylesheet" href="lighthouseanimation.css">
+</head>
+<body>
+    <main>
+        <!-- The viewBox scales both the artwork and the animation coordinates.
+             Each wave extends beyond the frame so motion never exposes an edge. -->
+        <svg class="scene" viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice"
+             role="img" aria-label="A striped lighthouse above rolling waves at sunset">
+            <defs>
+                <linearGradient id="sky" x2="0" y2="1">
+                    <stop stop-color="#4a57ab"/>
+                    <stop offset=".5" stop-color="#fa9582"/>
+                    <stop offset=".8" stop-color="#ffd4a0"/>
+                </linearGradient>
+            </defs>
+            <path fill="url(#sky)" d="M0 0H360V240H0z"/>
+            <circle cx="95" cy="119" r="34" fill="#ffde9e"/>
+            <path stroke="#382f5e" stroke-width="2" fill="none" d="M90 60q6-2 10 4q2-6 10-6m5-10q4-2 7 3q2-5 7-5"/>
+            <path fill="#464476" d="M0 139l35-22 64 26 62-18 65 32 90-51 44 19v81H0z"/>
+            <path class="wave far" fill="#4274a3" d="M-40 155q30-14 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0v95H-40z"/>
+            <path class="beam" fill="#fff1b6" d="M234 74L-20 22v89z"/>
+            <g transform="translate(234 74)">
+                <path fill="#fff6da" d="M-10 9H10l10 83h-40z"/>
+                <path fill="#e45149" d="M-11 20h22l2 15h-26zm-4 33h30l2 16h-34z"/>
+                <path fill="#23234d" d="M-20 8h40v6h-40zm4-17 16-13 16 13zM-11-9h22V9h-22z"/>
+                <path fill="#ffdb77" d="M-8-6H8V7H-8z"/>
+            </g>
+            <path fill="#202950" d="M115 200l47-34 48-12 54 4 28 11 42 38z"/>
+            <path class="wave near" fill="#15385f" d="M-45 190q35-20 70 0t70 0t70 0t70 0t70 0t70 0t70 0v70H-45z"/>
+            <path class="wave far" fill="#0c2343" d="M-45 208q45-20 90 0t90 0t90 0t90 0t90 0v65H-45z"/>
+        </svg>
+        <label class="pause"><input type="checkbox"> Pause motion</label>
+    </main>
+</body>
+</html>

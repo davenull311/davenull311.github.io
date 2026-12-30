@@ -1,0 +1,9 @@
+/* Keep the menu in the flow so touch users can reach every item and the
+   expanded document can grow at large text sizes. */
+body { --surface: #e6f3fb; }
+.dropdown { width: min(100%, 13rem); }
+summary, .items a { padding: .76rem 1.2rem; }
+summary { background: #17223d; color: white; border-radius: .75rem; }
+.items { margin-top: .35rem; border-radius: .75rem; background: white; }
+.items a { display: block; color: #17223d; text-decoration: none; }
+.items a:is(:hover, :focus-visible) { color: #284cce; text-decoration: underline; }
