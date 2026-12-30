@@ -38,15 +38,15 @@
   --shadow: 0 24px 64px -24px #0007;
 }
 
-/* Keep the slashes distinct in both themes, including the standalone demos. */
+/* One image keeps the entire wordmark on a single line, even if a cached
+   stylesheet makes the home link a grid. Its SVG follows color-scheme. */
 a.brand {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  gap: 0;
-  color: var(--ink);
-  font: 800 clamp(1.35rem, 2.55vw, 1.9rem)/1 Manrope, system-ui, sans-serif;
-  letter-spacing: -.065em;
-  white-space: nowrap;
 }
-.brand span { color: var(--accent); margin-inline: .025em; }
+.brand img {
+  display: block;
+  width: clamp(6.5rem, 12vw, 9.375rem);
+  height: auto;
+}
