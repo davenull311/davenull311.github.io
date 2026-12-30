@@ -1,19 +1,17 @@
-{% extends "base.html" %}
-{% block title %}Contact{% endblock %}
-{% block head %}
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-{% endblock %}
-{% block content %}
-    <div class="content-container">
-        <h1>Contact Me</h1>
-        <section class="contact-section">
-            <p>Feel free to reach out to me through any of these channels:</p>
-            <ul class="contact-list">
-                <li>Email: <a href="mailto:davenull311@gmail.com">davenull311@gmail.com</a></li>
-                <li>Phone: (717) 512-6904</li>
-                <li>GitHub: <a href="https://github.com/davenull311" target="_blank">github.com/davenull311</a></li>
-                <li>LinkedIn: <a href="https://linkedin.com/in/davenull" target="_blank">linkedin.com/in/davenull</a></li>
-            </ul>
-        </section>
-    </div>
+{% extends "page.html" %}
+{% from 'ui.html' import icon, profiles, save_contact %}
+{% set page_title = 'Contact' %}
+{% block description %}Email, call or text Dave Null in Knoxville, Tennessee, or save his contact card.{% endblock %}
+{% block body %}
+  <h2>Get in touch</h2>
+  <p>I’m based in {{ config.LOCATION }}. Email or text me about a project, or find me on the platforms below.</p>
+  <dl class="contact-list">
+    <div><dt>Email</dt><dd><a href="mailto:{{ config.EMAIL }}">{{ config.EMAIL }}</a></dd></div>
+    <div><dt>Alternate email</dt><dd><a href="mailto:{{ config.ALTERNATE_EMAIL }}">{{ config.ALTERNATE_EMAIL }}</a></dd></div>
+    <div><dt>Phone</dt><dd>
+      <a href="tel:{{ config.PHONE }}">{{ config.PHONE_LABEL }}</a>
+      <a href="sms:{{ config.PHONE }}">{{ icon('text') }} Text me</a>
+    </dd></div>
+  </dl>
+  <div class="social">{{ profiles() }}{{ save_contact() }}</div>
 {% endblock %}

@@ -1,18 +1,18 @@
-{% extends "base.html" %}
-{% block title %}About{% endblock %}
-{% block head %}
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-{% endblock %}
-{% block content %}
-    <div class="content-container">
-        <h1>About Me</h1>
-        <section class="about-section">
-            <p>Hey there, I’m Dave!</p>
-            <p>I'm a Software Engineer and Technical Leader with over five years of experience crafting scalable, secure, and impactful digital solutions. I thrive at the intersection of code and strategy, designing cloud-native architectures and leading cross-functional teams to deliver high-stakes projects for government, defense, and enterprise clients.</p>
-            <p>My sweet spot? Architecting distributed systems that solve real-world problems. At FI Consulting, I led the charge on the PPP Review solution—a cloud-based powerhouse built with Azure Databricks and Docker that slashed processing times by 75% and boosted fraud detection accuracy by 90%. Whether I’m containerizing apps for seamless deployment, building load-balanced REST APIs with Zero Trust security, or driving Agile processes as a Certified Scrum Master, I’m all about creating systems that are modular, efficient, and ready to scale.</p>
-            <p>Now, about that last name — Null. Yes, it’s the bane of every database and programmer’s existence, and it’s been a quirky thorn in my side throughout my tech career. From breaking forms that can’t handle a “null” value to sparking inevitable chuckles in code reviews (“Did Null write this?”), it’s taught me patience, problem-solving, and how to laugh at myself. In a field where “null” means nothing, I’ve made it my mission to deliver something — robust, reliable solutions that stand up to any challenge.</p>
-            <p>I’m an Azure expert (with AWS in my toolkit too!) and love aligning technical execution with business goals. From collaborating with product managers and IT leadership to mentoring junior devs, I bring a customer-first mindset and a knack for clarity—honed through years of military leadership as a Marine Corps Corporal. When I’m not coding or dreaming up the next big solution, you’ll catch me chasing pucks on the hockey rink, jamming on guitar or drums, or hanging out with my wife and three kids. I’m a lifelong learner, always up for a challenge, and excited to build something awesome with you.</p>
-            <p>Let’s connect!</p>
-        </section>
+{% extends "page.html" %}
+{% from 'ui.html' import icon %}
+{% set page_title = 'About me' %}
+{% block description %}My path from the Marine Corps to software engineering, cloud architecture and Linux systems.{% endblock %}
+{% block body %}
+  <div class="prose">
+    <h2>Hi, I’m Dave.</h2>
+    <p>Null really is my last name. I’ve lost count of the forms that think I left it blank. It’s a handy reminder to test the assumptions we put into software.</p>
+    <p>I’m a software engineer in Knoxville, Tennessee. I work on Linux systems, automate repetitive tasks with Python and build cloud applications. I like the part of a project where I can sit down with the people using a system and figure out what’s slowing them down.</p>
+    <p>At FI Consulting, I led work on a Paycheck Protection Program review system. We used Azure Databricks and Docker to cut processing time by 75% and improve fraud detection.</p>
+    <p>I learned how to lead a team as a corporal in the U.S. Marine Corps. These days I put those lessons to work mentoring developers and helping teams plan how to build and operate their software.</p>
+    <p>Outside work, I play hockey, guitar and drums, and spend time with my wife and three kids.</p>
+    <div class="actions">
+      <a class="button primary" href="{{ url_for('projects') }}">View projects {{ icon('arrow') }}</a>
+      <a class="button" href="{{ url_for('resume') }}">View résumé</a>
     </div>
+  </div>
 {% endblock %}

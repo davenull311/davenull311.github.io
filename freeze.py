@@ -1,41 +1,30 @@
+"""Build the static GitHub Pages site with the same links used in Flask."""
+
+from pathlib import Path
+from shutil import copyfile
+
 from flask_frozen import Freezer
-from app import create_app
-import os
-import shutil
 
-app = create_app()
-app.config['FREEZER_DESTINATION'] = os.path.join(os.path.abspath(os.path.dirname(__file__)), 'build')
-app.config['FREEZER_DEFAULT_MIMETYPE'] = 'text/html'
-app.config['FREEZER_RELATIVE_URLS'] = True
-app.config['FREEZER_EXTENSION'] = '.html'
+from app import NAVIGATION, create_app
 
-# Ensure static files are properly handled
-app.config['FREEZER_STATIC_IGNORE'] = []
+BUILD = Path(__file__).resolve().parent / "build"
 
-freezer = Freezer(app)
 
-# Debug: Print paths for confirmation
-repo_root = os.path.abspath(os.path.dirname(__file__))
-print(f"Repo root: {repo_root}")
-print(f"Freezer destination: {app.config['FREEZER_DESTINATION']}")
+def build_site(destination=BUILD):
+    """Freeze into a dedicated output directory, replacing stale generated files."""
+    app = create_app()
+    # Root-relative links work from the canonical directories, legacy .html
+    # files and nested demo pages. This site is hosted at the domain root.
+    app.config.update(FREEZER_DESTINATION=str(destination), FREEZER_REMOVE_EXTRA_FILES=True)
+    Freezer(app).freeze()
 
-# Debug: Print registered routes
-with app.app_context():
-    print("Registered routes:")
-    for rule in app.url_map.iter_rules():
-        print(f" - {rule}")
+    # Previous deployments renamed extensionless files to about.html, etc.
+    # Preserve those bookmarks while serving /about/ from about/index.html.
+    for endpoint, _ in NAVIGATION:
+        if endpoint != "index":
+            copyfile(destination / endpoint / "index.html", destination / f"{endpoint}.html")
 
-if __name__ == '__main__':
-    # Clean build directory if it exists
-    if os.path.exists(app.config['FREEZER_DESTINATION']):
-        shutil.rmtree(app.config['FREEZER_DESTINATION'])
-    
-    # Frozen-Flask already discovers static files and routes with no arguments.
-    # A generator yielding {"endpoint": ...} passes that argument twice.
-    freezer.freeze()
-    
-    # Debug: List generated files
-    print("Generated files:")
-    for root, dirs, files in os.walk(app.config['FREEZER_DESTINATION']):
-        for file in files:
-            print(f" - {os.path.join(root, file)}")
+
+if __name__ == "__main__":
+    build_site()
+    print(f"Portfolio built in {BUILD}")

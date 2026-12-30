@@ -1,0 +1,5 @@
+# Generated Pages output and local Python environments
+/build/
+.venv/
+__pycache__/
+*.py[cod]

@@ -1,29 +1,40 @@
-{% extends "base.html" %}
-{% block title %}Skills{% endblock %}
+{% extends "page.html" %}
+{% set page_title = 'Skills' %}
+{% block description %}Browse Dave Null’s software engineering and cloud skills or explore past work from the interactive terminal.{% endblock %}
 {% block head %}
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<link rel="stylesheet" href="{{ url_for('static', filename='css/terminal.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/terminal.css') }}">
+  <script defer src="{{ url_for('static', filename='js/terminal.js') }}"></script>
 {% endblock %}
-{% block content %}
-    <div class="monitor-wrapper">
-        <div class="monitor-frame">
-            <div class="terminal">
-                <div class="terminal-header">> Dev Terminal v1.0</div>
-                <div class="terminal-output" id="output">
-                    <p>> Welcome to my Skills Terminal!</p>
-                    <p>> Try these commands:</p>
-                    <p>> list skills  - Displays all my skills</p>
-                    <p>> show projects --skill=Python  - Shows Python projects</p>
-                    <p>> clear  - Clears the terminal</p>
-                    <p>> help  - Lists all available commands</p>
-                    <p>> Type a command below to explore!</p>
-                </div>
-                <div class="terminal-input">
-                    <span class="prompt">></span>
-                    <input type="text" id="commandInput" autofocus placeholder="Type 'help' to start">
-                </div>
-            </div>
-        </div>
+{% block body %}
+  {# The terminal supplements the native disclosures. These can all be read
+     without JS and remain the single source for the terminal’s project names. #}
+  <section class="terminal" aria-label="Skills terminal" hidden>
+    <div class="terminal-bar">
+      <strong>Skills terminal</strong>
+      <button type="button" data-command="clear">Clear</button>
     </div>
-    <script src="{{ url_for('static', filename='js/terminal.js') }}"></script>
+    <div id="output" role="log" aria-label="Command history" tabindex="0"></div>
+    <form>
+      <label for="commandInput">dave<span>@</span>null $</label>
+      <input id="commandInput" aria-label="Skills command" placeholder="Type help" maxlength="180"
+             autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button type="submit">Run</button>
+    </form>
+    <div class="examples">
+      <button type="button" data-command="list skills">list skills</button>
+      <button type="button" data-command="show projects --skill=Python">show projects --skill=Python</button>
+      <button type="button" data-command="help">help</button>
+    </div>
+  </section>
+  <h2>Technologies and experience</h2>
+  <p>Select a skill to see where I’ve used it.</p>
+  <div class="catalog">
+    {% for name, skill in skills.items() %}
+      <details>
+        <summary><strong>{{ name }}</strong> <span>{{ skill.proficiency }}</span></summary>
+        <p>{{ skill.description }}</p>
+        <p><b>Past work</b> · <span class="work">{{ skill.projects | join(', ') }}</span></p>
+      </details>
+    {% endfor %}
+  </div>
 {% endblock %}

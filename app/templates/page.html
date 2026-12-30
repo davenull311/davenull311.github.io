@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{# Interior pages share a heading and a responsive reading area. The child
+   sets page_title once for the browser title and the visible h1. #}
+{% block title %}{{ page_title }} · {{ config.NAME }}{% endblock %}
+{% block content %}
+  <article class="panel page">
+    <header class="page-heading"><h1>{{ page_title }}</h1></header>
+    <div class="page-body">{% block body %}{% endblock %}</div>
+  </article>
+{% endblock %}
