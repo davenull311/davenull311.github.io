@@ -12,12 +12,10 @@ body, h1, h2, p { margin: 0; }
 main, nav { width: min(92%, var(--measure, 1160px)); margin-inline: auto; }
 main { padding-block: clamp(1.25rem, 4vw, 3rem) 3rem; }
 header { background: var(--surface); border-bottom: 1px solid var(--line); }
-nav, .brand, .row { display: flex; align-items: center; gap: .75rem; }
+nav, .row { display: flex; align-items: center; gap: .75rem; }
 nav, .row { justify-content: space-between; flex-wrap: wrap; }
 nav { min-height: 4.25rem; padding-block: .5rem; }
 nav a { color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; }
-.brand { font-size: 1.07rem; font-weight: 750; letter-spacing: -.035em; }
-.brand img { background: white; border-radius: .5rem; padding: .25rem; }
 a { color: var(--accent); font-weight: 650; text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: .22em; }
 a, button, select, label { touch-action: manipulation; }

@@ -1,0 +1,282 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore a sample OpenStack and Ceph architecture and change a workload to see how shared resources limit throughput.">
+  <title>Research cloud · Dave Null</title>
+  <link rel="canonical" href="https://davenull311.github.io/projects/infrastructure/">
+  <link rel="icon" type="image/svg+xml" href="/static/icons/monogram.svg">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/static/fonts/manrope.woff2">
+  
+  <script src="/static/js/theme.js"></script>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script defer src="/static/js/scripts.js"></script>
+  
+  <link rel="stylesheet" href="/static/css/infrastructure.css">
+  <script defer src="/static/js/infrastructure.js"></script>
+
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="bar wrap">
+      <a class="brand" href="/" aria-label="/dave/null home"><span>/</span>dave<span>/</span>null</a>
+      <nav id="navigation" aria-label="Main">
+        
+          <a href="/">Home</a>
+        
+          <a href="/about/">About</a>
+        
+          <a href="/skills/">Skills</a>
+        
+          <a href="/projects/" aria-current="page">Projects</a>
+        
+          <a href="/resume/">Resume</a>
+        
+          <a href="/contact/">Contact</a>
+        
+      </nav>
+      
+      <div class="controls">
+        <button id="theme" hidden aria-label="Dark mode" aria-pressed="false">
+          
+  <svg class="icon icon-moon" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+  <svg class="icon icon-sun" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z"/></svg>
+        </button>
+        <button id="menu" hidden aria-controls="navigation" aria-expanded="false" aria-label="Menu">
+          
+  <svg class="icon icon-menu" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+  <svg class="icon icon-close" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="main" tabindex="-1">
+    
+  <article class="panel page">
+    <header class="page-heading"><h1>Research cloud</h1></header>
+    <div class="page-body">
+  <a class="back" href="/projects/#infrastructure">← Back to Projects</a>
+  <h2>Trace a workload</h2>
+  <p>This fictional cloud illustrates two paths through OpenStack and Ceph. All capacities are examples. The diagram is independent of ORNL and uses no live data.</p>
+  <div class="path-switch" role="group" aria-label="Workload path" hidden>
+    
+      <button type="button" aria-controls="launch">Launch a VM</button>
+    
+      <button type="button" aria-controls="read">Read a dataset</button>
+    
+  </div>
+  
+  
+    <section id="launch" class="path" aria-label="Launch a VM">
+      <h3>Launch a VM</h3>
+      <p>A researcher requests a Linux virtual machine for a new analysis.</p>
+      <div class="nodes" role="group" aria-label="Inspect a step" hidden>
+        
+          <button type="button" aria-controls="launch-1">
+            
+  
+  <svg aria-hidden="true" viewBox="0 0 44 44" fill="none" stroke="currentColor"
+       stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11a6 6 0 1 1 12 0 6 6 0 1 1-12 0M10 36v-5a12 10 0 0 1 24 0v5Z"/></svg>
+Researcher
+          </button>
+        
+          <button type="button" aria-controls="launch-2">
+            
+  
+  <svg aria-hidden="true" viewBox="0 0 44 44" fill="none" stroke="currentColor"
+       stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h34v30H5zM5 15h34M10 11h1m4 0h1M17 22l-5 4 5 4m10-8 5 4-5 4m-3-10-4 12"/></svg>
+Nova API
+          </button>
+        
+          <button type="button" aria-controls="launch-3">
+            
+  
+  <svg aria-hidden="true" viewBox="0 0 44 44" fill="none" stroke="currentColor"
+       stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16h10v11H5zM29 4h10v10H29zM29 30h10v10H29zM15 22h7V9h7M22 22v13h7"/></svg>
+Scheduler
+          </button>
+        
+          <button type="button" aria-controls="launch-4">
+            
+  
+  <svg aria-hidden="true" viewBox="0 0 44 44" fill="none" stroke="currentColor"
+       stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h34v13H5zM5 25h34v13H5zM10 12h1m4 0h1m-6 19h1m4 0h1m10 0h7m-7-19h7"/></svg>
+Linux host
+          </button>
+        
+      </div>
+      <div aria-live="polite">
+        
+          <div id="launch-1" class="step">
+            <div class="category">1 / 4 · Researcher</div>
+            <h3>Choose a size and image</h3>
+            <p>The researcher chooses an operating system image, a network and a flavor. The flavor specifies the virtual CPU and memory request.</p>
+            <p><strong>What I’d check</strong> · Does the project have enough quota for another instance?</p>
+          </div>
+        
+          <div id="launch-2" class="step">
+            <div class="category">2 / 4 · Nova API</div>
+            <h3>Accept the request</h3>
+            <p>The OpenStack Compute API checks the request and records the new instance. Acceptance starts the build process. The guest is still waiting to boot.</p>
+            <p><strong>What I’d check</strong> · Was the request rejected, or is the instance waiting for a host?</p>
+          </div>
+        
+          <div id="launch-3" class="step">
+            <div class="category">3 / 4 · Scheduler</div>
+            <h3>Find a suitable host</h3>
+            <p>Nova uses resource information from Placement to identify candidate hosts. The scheduler applies constraints and ranks the eligible hosts.</p>
+            <p><strong>What I’d check</strong> · Can one eligible host satisfy the whole request, even if the cluster has spare capacity?</p>
+          </div>
+        
+          <div id="launch-4" class="step">
+            <div class="category">4 / 4 · Linux host</div>
+            <h3>Start the guest</h3>
+            <p>On the chosen host, Nova coordinates the required resources. In this example libvirt manages a QEMU virtual machine accelerated by KVM.</p>
+            <p><strong>What I’d check</strong> · Did the guest boot, and does its console show a working operating system?</p>
+          </div>
+        
+      </div>
+      <button type="button" class="next" hidden>Next step →</button>
+    </section>
+  
+    <section id="read" class="path" aria-label="Read a dataset">
+      <h3>Read a dataset</h3>
+      <p>An analysis worker reads an uncached block from a Ceph-backed volume.</p>
+      <div class="nodes" role="group" aria-label="Inspect a step" hidden>
+        
+          <button type="button" aria-controls="read-1">
+            
+  
+  <svg aria-hidden="true" viewBox="0 0 44 44" fill="none" stroke="currentColor"
+       stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h34v13H5zM5 25h34v13H5zM10 12h1m4 0h1m-6 19h1m4 0h1m10 0h7m-7-19h7"/></svg>
+Guest VM
+          </button>
+        
+          <button type="button" aria-controls="read-2">
+            
+  
+  <svg aria-hidden="true" viewBox="0 0 44 44" fill="none" stroke="currentColor"
+       stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h26v26H9zM16 16h12v12H16zM16 4v5m12-5v5M16 35v5m12-5v5M4 16h5m-5 12h5m26-12h5m-5 12h5"/></svg>
+QEMU
+          </button>
+        
+          <button type="button" aria-controls="read-3">
+            
+  
+  <svg aria-hidden="true" viewBox="0 0 44 44" fill="none" stroke="currentColor"
+       stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h12v10H16zM4 29h12v10H4zM28 29h12v10H28zM22 14v8M10 29v-7h24v7"/></svg>
+Network
+          </button>
+        
+          <button type="button" aria-controls="read-4">
+            
+  
+  <svg aria-hidden="true" viewBox="0 0 44 44" fill="none" stroke="currentColor"
+       stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a16 6 0 1 1 32 0 16 6 0 1 1-32 0M6 10v24a16 6 0 0 0 32 0V10M6 22a16 6 0 0 0 32 0"/></svg>
+Ceph OSDs
+          </button>
+        
+      </div>
+      <div aria-live="polite">
+        
+          <div id="read-1" class="step">
+            <div class="category">1 / 4 · Guest VM</div>
+            <h3>Request a block</h3>
+            <p>The analysis process opens a file on its attached volume. A read that misses the guest cache reaches the virtual disk.</p>
+            <p><strong>What I’d check</strong> · Are workers waiting on reads or already busy processing earlier data?</p>
+          </div>
+        
+          <div id="read-2" class="step">
+            <div class="category">2 / 4 · QEMU</div>
+            <h3>Translate the read</h3>
+            <p>QEMU uses the Ceph block device library, librbd, to translate the guest’s block request into operations on objects in the storage pool.</p>
+            <p><strong>What I’d check</strong> · Does the host have CPU time available to process the guest’s I/O?</p>
+          </div>
+        
+          <div id="read-3" class="step">
+            <div class="category">3 / 4 · Network</div>
+            <h3>Reach the storage nodes</h3>
+            <p>The Ceph client uses its cluster map to find the storage daemons responsible for the objects. Read traffic crosses the network without going through the Nova scheduler.</p>
+            <p><strong>What I’d check</strong> · Does throughput plateau when several workers share the same link?</p>
+          </div>
+        
+          <div id="read-4" class="step">
+            <div class="category">4 / 4 · Ceph OSDs</div>
+            <h3>Return the data</h3>
+            <p>An object storage daemon (OSD) serves the requested object data. The bytes travel back to the guest, where the worker can continue its analysis.</p>
+            <p><strong>What I’d check</strong> · Do slow reads affect one volume or many workloads sharing the storage pool?</p>
+          </div>
+        
+      </div>
+      <button type="button" class="next" hidden>Next step →</button>
+    </section>
+  
+
+  <section class="capacity" aria-labelledby="limits">
+    <h2 id="limits">Where does the workload slow down?</h2>
+    <p>Each worker requests 100 MB/s. The slowest shared resource sets the ceiling. Try adding workers, then change which resource is constrained.</p>
+    <div class="model" hidden>
+      <div class="settings">
+        <label for="workers">Workers <output for="workers" id="worker-count">8</output></label>
+        <input type="range" id="workers" min="1" max="24" value="8">
+        <label for="scenario">Capacity scenario</label>
+        <select id="scenario">
+          <option value="shared">Shared storage</option>
+          <option value="busy">Busy compute host</option>
+          <option value="link">Narrow network link</option>
+        </select>
+      </div>
+      <div class="meters">
+        
+          <label>Worker demand <span></span>
+            <meter min="0" max="2400" value="0"></meter>
+          </label>
+        
+          <label>Compute <span></span>
+            <meter min="0" max="2400" value="0"></meter>
+          </label>
+        
+          <label>Network <span></span>
+            <meter min="0" max="2400" value="0"></meter>
+          </label>
+        
+          <label>Storage <span></span>
+            <meter min="0" max="2400" value="0"></meter>
+          </label>
+        
+      </div>
+      <div class="estimate" role="status"></div>
+    </div>
+    <details>
+      <summary>How the estimate works</summary>
+      <p>The estimate takes the minimum of demand and three aggregate capacities, all expressed in MB/s. For example, 16 workers request 1,600 MB/s. With 2,000 MB/s of compute, 1,500 MB/s of network and 1,000 MB/s of storage, throughput tops out at 1,000 MB/s. That’s 62.5 MB/s per worker with equal sharing.</p>
+      <p>This simplified model assumes steady sequential reads. Real workloads also depend on caching, latency, request size and other users.</p>
+    </details>
+  </section>
+  <p class="references">Further reading · <a href="https://docs.openstack.org/nova/latest/admin/scheduling.html">Nova scheduling</a> · <a href="https://docs.ceph.com/en/latest/rbd/rbd-openstack/">Ceph block devices with OpenStack</a></p>
+</div>
+  </article>
+
+  </main>
+
+  <footer class="wrap">
+    <span>© 2026 Dave Null</span>
+    <a href="https://github.com/davenull311/davenull311.github.io">
+  <svg class="icon icon-code" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg> View source</a>
+  </footer>
+</body>
+</html>

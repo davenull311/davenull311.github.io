@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore Dave Null’s portfolio, including Puzzle, Web Components and five local business websites.">
+  <meta name="description" content="Explore Dave Null’s software projects by category and technology, from local websites to AI, Java simulations and research infrastructure.">
   <title>Projects · Dave Null</title>
   <link rel="canonical" href="https://davenull311.github.io/projects/">
   <link rel="icon" type="image/svg+xml" href="/static/icons/monogram.svg">
@@ -14,14 +14,14 @@
   <link rel="stylesheet" href="/static/css/styles.css">
   <script defer src="/static/js/scripts.js"></script>
   
+  <script defer src="/static/js/projects.js"></script>
+
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="masthead">
     <div class="bar wrap">
-      <a class="brand" href="/" aria-label="Dave Null home">
-        <img src="/static/icons/monogram.svg" width="54" height="38" alt="">
-      </a>
+      <a class="brand" href="/" aria-label="/dave/null home"><span>/</span>dave<span>/</span>null</a>
       <nav id="navigation" aria-label="Main">
         
           <a href="/">Home</a>
@@ -66,123 +66,230 @@
   <article class="panel page">
     <header class="page-heading"><h1>Projects</h1></header>
     <div class="page-body">
+  
+  <form id="filters" aria-label="Filter projects" hidden>
+    <label>Category
+      <select name="category">
+        <option value="">All categories</option>
+        <option>AI &amp; machine learning</option><option>Games</option><option>Infrastructure</option><option>Simulation</option><option>Web development</option>
+      </select>
+    </label>
+    <label>Technology
+      <select name="tech">
+        <option value="">All technologies</option>
+        <option>Canvas</option><option>Ceph</option><option>CSS</option><option>Docker</option><option>FastAPI</option><option>GitHub Actions</option><option>HTML</option><option>Java</option><option>JavaScript</option><option>Linux</option><option>MediaDevices</option><option>Node.js</option><option>Ollama</option><option>OpenStack</option><option>Playwright</option><option>Python</option><option>SQLite</option><option>TensorFlow</option><option>TypeScript</option>
+      </select>
+    </label>
+    <button type="reset">Clear filters</button>
+    <output aria-live="polite"></output>
+  </form>
+  <p id="no-results" hidden>No projects match both filters. Change a selection or clear the filters to see all projects.</p>
   <div class="project-grid">
-  
-    <section class="project interactive" id="puzzle">
-      <h2>Puzzle</h2>
-      <p>Piece together a photograph or turn your live camera feed into a jigsaw.</p>
-      <ul class="stack" aria-label="Technologies">
-        <li>JavaScript</li><li>Canvas</li><li>MediaDevices</li>
-      </ul>
+    
+      <section class="project showcase"
+               id="local-websites" data-category="Web development">
+        <div class="category">Web development</div>
+        <h2>Local Business Websites</h2>
+        <p>I built five sites with one shared TypeScript library. Try a service request, compare landscaping projects or plan a stay for your dog. The businesses are fictional and all requests are simulated.</p>
+        <ul class="stack" aria-label="Technologies">
+          <li>TypeScript</li><li>HTML</li><li>CSS</li><li>Playwright</li><li>GitHub Actions</li>
+        </ul>
 
-      
-      
-        <a class="button primary" href="/legacy/puzzle/puzzle.html">
-          Play Puzzle 
+        
+          
+          <div class="demo-list">
+            
+              
+              <a href="/static/local-websites/automotive/index.html">
+                <img src="/static/local-websites/automotive/preview.jpg"
+                     alt="" width="1440" height="960" loading="lazy">
+                <strong>Torque Ridge 
   <svg class="icon icon-arrow" aria-hidden="true" viewBox="0 0 24 24"
        fill="none" stroke="currentColor" stroke-width="1.8"
-       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-        </a>
-      
-      
-        <details><summary>How I built it</summary><p>Each pair of neighbors shares one curved edge. The board remembers placed pieces by position, so rotating a phone keeps the game intact.</p></details>
-      
-    </section>
-  
-    <section class="project interactive" id="webcomponents">
-      <h2>Web Components</h2>
-      <p>Try nine interactive examples, from an animated checkbox to a lighthouse at dusk.</p>
-      <ul class="stack" aria-label="Technologies">
-        <li>HTML</li><li>CSS</li><li>JavaScript</li>
-      </ul>
+       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
+                <span>Diesel &amp; auto repair</span>
+              </a>
+            
+              
+              <a href="/static/local-websites/home-services/index.html">
+                <img src="/static/local-websites/home-services/preview.jpg"
+                     alt="" width="1440" height="960" loading="lazy">
+                <strong>Bluebird Air 
+  <svg class="icon icon-arrow" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
+                <span>Heating &amp; cooling</span>
+              </a>
+            
+              
+              <a href="/static/local-websites/contractors/index.html">
+                <img src="/static/local-websites/contractors/preview.jpg"
+                     alt="" width="1440" height="960" loading="lazy">
+                <strong>Stone &amp; Sedge 
+  <svg class="icon icon-arrow" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
+                <span>Landscape design</span>
+              </a>
+            
+              
+              <a href="/static/local-websites/appointments/index.html">
+                <img src="/static/local-websites/appointments/preview.jpg"
+                     alt="" width="1440" height="960" loading="lazy">
+                <strong>Wagglewood 
+  <svg class="icon icon-arrow" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
+                <span>Dog care &amp; boarding</span>
+              </a>
+            
+              
+              <a href="/static/local-websites/storefront/index.html">
+                <img src="/static/local-websites/storefront/preview.jpg"
+                     alt="" width="1440" height="960" loading="lazy">
+                <strong>Daybreak 
+  <svg class="icon icon-arrow" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
+                <span>Coffee &amp; bakery</span>
+              </a>
+            
+          </div>
+        
+        
+          <details><summary>How I built it</summary><p>Each site has its own configuration, design and Git history. The shared library validates the content and generates static pages. All five demos run entirely in your browser.</p></details>
+        
+      </section>
+    
+      <section class="project interactive"
+               id="genai-rag" data-category="AI &amp; machine learning">
+        <div class="category">AI &amp; machine learning</div>
+        <h2>GenAI RAG</h2>
+        <p>Ask questions across local folders and check each answer against the original PDF page, spreadsheet or document passage.</p>
+        <ul class="stack" aria-label="Technologies">
+          <li>Python</li><li>Ollama</li><li>SQLite</li><li>Docker</li>
+        </ul>
 
-      
-      
-        <a class="button primary" href="/legacy/webcomponents/index.html">
-          Explore components 
-  <svg class="icon icon-arrow" aria-hidden="true" viewBox="0 0 24 24"
+        
+          <a class="button primary" href="https://github.com/davenull311/GenAI_RAG" aria-label="View on GitHub · GenAI RAG">
+            View on GitHub 
+  <svg class="icon icon-external" aria-hidden="true" viewBox="0 0 24 24"
        fill="none" stroke="currentColor" stroke-width="1.8"
-       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-        </a>
-      
-      
-        <details><summary>How I built it</summary><p>Each example runs in its own document so its styles stay independent. Open a demo on its own or follow the links to its HTML and CSS.</p></details>
-      
-    </section>
-  
-    <section class="project showcase" id="local-websites">
-      <h2>Local Business Websites</h2>
-      <p>I built five sites with one shared TypeScript library. Try a service request, compare landscaping projects or plan a stay for your dog. The businesses are fictional and all requests are simulated.</p>
-      <ul class="stack" aria-label="Technologies">
-        <li>TypeScript</li><li>HTML &amp; CSS</li><li>Playwright</li><li>GitHub Actions</li>
-      </ul>
+       stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M7 5h12v12"/></svg>
+          </a>
+        
+        
+          <details><summary>How I built it</summary><p>I combined keyword and embedding search so exact terms and related ideas both turn up. The index stays local, and the answer model can change without rebuilding it.</p></details>
+        
+      </section>
+    
+      <section class="project interactive"
+               id="image-recognition" data-category="AI &amp; machine learning">
+        <div class="category">AI &amp; machine learning</div>
+        <h2>Image Recognition</h2>
+        <p>Upload a photo to see ResNet50’s three most likely labels and confidence scores. My own profile photo makes a good test of the model’s limits.</p>
+        <ul class="stack" aria-label="Technologies">
+          <li>Python</li><li>TensorFlow</li><li>FastAPI</li><li>Node.js</li><li>Docker</li>
+        </ul>
 
-      
-      
-        <div class="demo-list">
+        
+          <a class="button primary" href="https://github.com/davenull311/image-recognition-app" aria-label="View on GitHub · Image Recognition">
+            View on GitHub 
+  <svg class="icon icon-external" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M7 5h12v12"/></svg>
+          </a>
+        
+        
+          <details><summary>How I built it</summary><p>A Node.js interface sends the image to a Python service. The API converts it to RGB, resizes it to 224 × 224 pixels and ranks ImageNet labels. An unfamiliar object can still get a confident prediction.</p></details>
+        
+      </section>
+    
+      <section class="project interactive"
+               id="seaport" data-category="Simulation">
+        <div class="category">Simulation</div>
+        <h2>SeaPort</h2>
+        <p>Watch ships compete for berths and crew in a Java simulation. Change the harbor scenario and follow the scheduler in a browser.</p>
+        <ul class="stack" aria-label="Technologies">
+          <li>Java</li><li>JavaScript</li><li>HTML</li><li>CSS</li>
+        </ul>
+
+        
+          <a class="button primary" href="https://github.com/davenull311/SeaPort" aria-label="View on GitHub · SeaPort">
+            View on GitHub 
+  <svg class="icon icon-external" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M7 5h12v12"/></svg>
+          </a>
+        
+        
+          <details><summary>How I built it</summary><p>This began as an undergraduate concurrency project in Swing. I expanded it into a Java 21 simulation with a browser dashboard that shows job progress, crew availability and waiting ships.</p></details>
+        
+      </section>
+    
+      <section class="project interactive"
+               id="infrastructure" data-category="Infrastructure">
+        <div class="category">Infrastructure</div>
+        <h2>Research Cloud</h2>
+        <p>Follow a virtual machine launch or a dataset read. Change the number of workers to find the bottleneck in a sample research cloud.</p>
+        <ul class="stack" aria-label="Technologies">
+          <li>Linux</li><li>OpenStack</li><li>Ceph</li><li>JavaScript</li>
+        </ul>
+
+        
           
-            
-            <a href="/static/local-websites/automotive/index.html">
-              <img src="/static/local-websites/automotive/preview.jpg"
-                   alt="" width="1440" height="960" loading="lazy">
-              <strong>Torque Ridge 
+          <a class="button primary" href="/projects/infrastructure/">Explore architecture 
   <svg class="icon icon-arrow" aria-hidden="true" viewBox="0 0 24 24"
        fill="none" stroke="currentColor" stroke-width="1.8"
-       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
-              <span>Diesel &amp; auto repair</span>
-            </a>
+       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        
+        
+          <details><summary>How I built it</summary><p>I built a browser model with fictional capacity limits. The same workload can be limited by compute, networking or storage, depending on the resources available.</p></details>
+        
+      </section>
+    
+      <section class="project interactive"
+               id="puzzle" data-category="Games">
+        <div class="category">Games</div>
+        <h2>Puzzle</h2>
+        <p>Piece together a photograph or turn your live camera feed into a jigsaw.</p>
+        <ul class="stack" aria-label="Technologies">
+          <li>JavaScript</li><li>Canvas</li><li>MediaDevices</li>
+        </ul>
+
+        
           
-            
-            <a href="/static/local-websites/home-services/index.html">
-              <img src="/static/local-websites/home-services/preview.jpg"
-                   alt="" width="1440" height="960" loading="lazy">
-              <strong>Bluebird Air 
+          <a class="button primary" href="/legacy/puzzle/puzzle.html">Play Puzzle 
   <svg class="icon icon-arrow" aria-hidden="true" viewBox="0 0 24 24"
        fill="none" stroke="currentColor" stroke-width="1.8"
-       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
-              <span>Heating &amp; cooling</span>
-            </a>
+       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        
+        
+          <details><summary>How I built it</summary><p>Each pair of neighbors shares one curved edge. The board remembers placed pieces by position, so rotating a phone keeps the game intact.</p></details>
+        
+      </section>
+    
+      <section class="project interactive"
+               id="webcomponents" data-category="Web development">
+        <div class="category">Web development</div>
+        <h2>Web Components</h2>
+        <p>Try nine interactive examples, from an animated checkbox to a lighthouse at dusk.</p>
+        <ul class="stack" aria-label="Technologies">
+          <li>HTML</li><li>CSS</li><li>JavaScript</li>
+        </ul>
+
+        
           
-            
-            <a href="/static/local-websites/contractors/index.html">
-              <img src="/static/local-websites/contractors/preview.jpg"
-                   alt="" width="1440" height="960" loading="lazy">
-              <strong>Stone &amp; Sedge 
+          <a class="button primary" href="/legacy/webcomponents/index.html">Explore components 
   <svg class="icon icon-arrow" aria-hidden="true" viewBox="0 0 24 24"
        fill="none" stroke="currentColor" stroke-width="1.8"
-       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
-              <span>Landscape design</span>
-            </a>
-          
-            
-            <a href="/static/local-websites/appointments/index.html">
-              <img src="/static/local-websites/appointments/preview.jpg"
-                   alt="" width="1440" height="960" loading="lazy">
-              <strong>Wagglewood 
-  <svg class="icon icon-arrow" aria-hidden="true" viewBox="0 0 24 24"
-       fill="none" stroke="currentColor" stroke-width="1.8"
-       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
-              <span>Dog care &amp; boarding</span>
-            </a>
-          
-            
-            <a href="/static/local-websites/storefront/index.html">
-              <img src="/static/local-websites/storefront/preview.jpg"
-                   alt="" width="1440" height="960" loading="lazy">
-              <strong>Daybreak 
-  <svg class="icon icon-arrow" aria-hidden="true" viewBox="0 0 24 24"
-       fill="none" stroke="currentColor" stroke-width="1.8"
-       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></strong>
-              <span>Coffee &amp; bakery</span>
-            </a>
-          
-        </div>
-      
-      
-        <details><summary>How I built it</summary><p>Each site has its own configuration, design and Git history. The shared library validates the content and generates static pages. All five demos run entirely in your browser.</p></details>
-      
-    </section>
-  
+       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        
+        
+          <details><summary>How I built it</summary><p>Each example runs in its own document so its styles stay independent. Open a demo on its own or follow the links to its HTML and CSS.</p></details>
+        
+      </section>
+    
   </div>
 </div>
   </article>
