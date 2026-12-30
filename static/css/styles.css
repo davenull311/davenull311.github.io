@@ -331,32 +331,86 @@ details p { padding-bottom: .75rem; }
 .experience ul { padding-left: 1.15rem; max-width: 67ch; margin-bottom: .25rem; }
 .experience li + li { margin-top: .6rem; }
 
-/* Filter controls wrap independently of the project grid. The default
-   collection always spans both columns, even when other cards are hidden. */
+/* Projects: give each picker enough room for its longest option, then
+   stack the fields when the available width falls below two columns. */
 #filters {
   display: flex;
-  align-items: end;
-  gap: .9rem 1.2rem;
   flex-wrap: wrap;
-  padding-bottom: 1.75rem;
+  gap: .9rem 1.25rem;
+  padding-bottom: .85rem;
   margin-bottom: 1.75rem;
   border-bottom: 1px solid var(--line);
 }
-#filters label { flex: 1 1 13rem; min-width: 0; font-size: .88rem; color: var(--ink); font-weight: 750; }
-#filters select {
+#filters label {
+  flex: 1 1 17rem;
+  min-width: 0;
+  color: var(--ink);
+  font-size: .92rem;
+  font-weight: 750;
+}
+.filter-field {
+  position: relative;
+  display: block;
+  margin-top: .45rem;
+}
+.filter-field select {
+  appearance: none;
   display: block;
   width: 100%;
-  margin-top: .35rem;
-  min-height: 46px;
-  padding: .5rem .65rem;
-  border: 1px solid var(--line);
-  border-radius: .6rem;
-  background: var(--surface);
+  min-height: 3.15rem;
+  padding: .65rem 2.7rem .65rem 3rem;
+  background: var(--canvas);
   color: var(--ink);
-  font: 600 1rem Manrope, system-ui, sans-serif;
+  border: 1px solid var(--line);
+  border-color: color-mix(in srgb, var(--muted) 68%, var(--line));
+  border-radius: .7rem;
+  cursor: pointer;
+  font: 600 1rem/1.5 Manrope, system-ui, sans-serif;
 }
-#filters button, #filters output { display: grid; min-height: 46px; align-items: center; font-size: .9rem; }
-#filters button { color: var(--accent); font-weight: 750; }
-#filters button:hover { text-decoration: underline; }
-#filters output { color: var(--muted); margin-left: auto; }
+.filter-field .icon {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  transform: translateY(-50%);
+  color: var(--accent);
+  pointer-events: none;
+}
+.filter-field .icon-chevron { left: auto; right: 1rem; color: var(--body); }
+.filter-field select:hover, .filter-field select:focus-visible { border-color: var(--accent); }
+/* Active filters remain recognizable after the menu closes or a shared URL loads. */
+.filter-field select:has(option:checked:not([value=""])) {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.filter-field option { background: var(--surface); color: var(--ink); }
+.filter-status {
+  flex: 0 0 100%;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .75rem;
+  color: var(--muted);
+  font-size: .9rem;
+  font-weight: 600;
+}
+.filter-status button {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 750;
+}
+.filter-status button:hover { text-decoration: underline; text-underline-offset: .2em; }
+.filter-status .icon { width: 1.05rem; height: 1.05rem; }
+/* Keep the full option text readable on the smallest phones. */
+@media (max-width: 23rem) {
+  .filter-field .icon:first-child { display: none; }
+  .filter-field select { padding-left: .75rem; }
+}
+@media (forced-colors: active) {
+  .filter-field select { appearance: auto; padding-inline: .75rem; }
+  .filter-field .icon { display: none; }
+}
 .category { color: var(--accent); font-size: .78rem; font-weight: 800; letter-spacing: .085em; text-transform: uppercase; margin-bottom: .6rem; }

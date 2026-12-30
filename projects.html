@@ -11,7 +11,7 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/static/fonts/manrope.woff2">
   
   <script src="/static/js/theme.js"></script>
-  <link rel="stylesheet" href="/static/css/styles.css?v=wordmark">
+  <link rel="stylesheet" href="/static/css/styles.css?v=project-filters">
   <script defer src="/static/js/scripts.js"></script>
   
   <script defer src="/static/js/projects.js"></script>
@@ -70,20 +70,49 @@
     <div class="page-body">
   
   <form id="filters" aria-label="Filter projects" hidden>
-    <label>Category
-      <select name="category">
-        <option value="">All categories</option>
-        <option>AI &amp; machine learning</option><option>Games</option><option>Infrastructure</option><option>Simulation</option><option>Web development</option>
-      </select>
-    </label>
-    <label>Technology
-      <select name="tech">
-        <option value="">All technologies</option>
-        <option>Canvas</option><option>Ceph</option><option>CSS</option><option>Docker</option><option>FastAPI</option><option>GitHub Actions</option><option>HTML</option><option>Java</option><option>JavaScript</option><option>Linux</option><option>MediaDevices</option><option>Node.js</option><option>Ollama</option><option>OpenStack</option><option>Playwright</option><option>Python</option><option>SQLite</option><option>TensorFlow</option><option>TypeScript</option>
-      </select>
-    </label>
-    <button type="reset">Clear filters</button>
-    <output aria-live="polite"></output>
+    
+    
+      <label for="filter-category">Category
+        <span class="filter-field">
+          
+  <svg class="icon icon-grid" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+          <select id="filter-category" name="category">
+            <option value="">All categories</option>
+            <option>AI &amp; machine learning</option><option>Games</option><option>Infrastructure</option><option>Simulation</option><option>Web development</option>
+          </select>
+          
+  <svg class="icon icon-chevron" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </span>
+      </label>
+    
+      <label for="filter-tech">Technology
+        <span class="filter-field">
+          
+  <svg class="icon icon-code" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>
+          <select id="filter-tech" name="tech">
+            <option value="">All technologies</option>
+            <option>Canvas</option><option>Ceph</option><option>CSS</option><option>Docker</option><option>FastAPI</option><option>GitHub Actions</option><option>HTML</option><option>Java</option><option>JavaScript</option><option>Linux</option><option>MediaDevices</option><option>Node.js</option><option>Ollama</option><option>OpenStack</option><option>Playwright</option><option>Python</option><option>SQLite</option><option>TensorFlow</option><option>TypeScript</option>
+          </select>
+          
+  <svg class="icon icon-chevron" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </span>
+      </label>
+    
+    <div class="filter-status">
+      <output for="filter-category filter-tech" aria-live="polite"></output>
+      <button type="reset">
+  <svg class="icon icon-reset" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg> Clear filters</button>
+    </div>
   </form>
   <p id="no-results" hidden>No projects match both filters. Change a selection or clear the filters to see all projects.</p>
   <div class="project-grid">
