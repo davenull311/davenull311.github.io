@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urljoin, urlsplit
 
 from app import NAVIGATION, create_app
+from app.projects import PROJECTS
 from config import Config
 from freeze import build_site
 
@@ -107,6 +108,33 @@ class PortfolioTests(unittest.TestCase):
                 source = path.relative_to(self.root).as_posix()
                 self.assertIn(f"{Config.REPOSITORY}/blob/main/{source}", gallery.links)
                 self.assertEqual(path.read_bytes(), (Path(__file__).resolve().parents[1] / source).read_bytes())
+
+    def test_catalog(self):
+        """Protect external destinations, filter metadata and default ordering."""
+        projects = self.pages[self.root / "projects/index.html"]
+        ids = [item["id"] for item in PROJECTS]
+        self.assertEqual(ids[0], "local-websites")
+        self.assertEqual(len(ids), len(set(ids)))
+        for item in PROJECTS:
+            self.assertIn(item["id"], projects.ids)
+            self.assertTrue(item["category"] and item["tech_stack"])
+            targets = ("repository", "entry", "endpoint", "demos")
+            self.assertEqual(sum(key in item for key in targets), 1)
+        for repo in ("GenAI_RAG", "image-recognition-app", "SeaPort"):
+            self.assertIn("https://github.com/davenull311/" + repo, projects.links)
+
+    def test_architecture_and_experience(self):
+        route = "/projects/infrastructure/"
+        for page in ("projects", "resume", "about"):
+            self.assertIn(route, self.pages[self.root / page / "index.html"].links)
+        diagram = self.pages[self.root / "projects/infrastructure/index.html"]
+        self.assertIn("/projects/#infrastructure", diagram.links)
+        self.assertTrue({"launch", "read", "workers", "scenario"} <= diagram.ids)
+        self.assertEqual(diagram.current, ["/projects/"])
+        for page in ("about", "resume"):
+            html = (self.root / page / "index.html").read_text(encoding="utf-8")
+            self.assertIn("Oak Ridge National Laboratory", html)
+            self.assertIn("Research Computing", html)
 
     def test_downloads(self):
         card = (self.root / "contact/dave-null.vcf").read_bytes()

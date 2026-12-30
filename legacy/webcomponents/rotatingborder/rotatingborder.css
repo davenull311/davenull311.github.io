@@ -7,10 +7,13 @@ body { --surface: #17223d; }
     aspect-ratio: 1;
     margin: .8rem;
     border-radius: 50%;
-    font: bold 2.3rem monospace;
+    font: 800 1rem system-ui, sans-serif;
+    letter-spacing: -.05em;
+    color: #142542;
     background: white;
 }
-/* Rotate only the outer ring and leave the initials upright. */
+.img-wrapper b { color: #235ad2; }
+/* Rotate only the outer ring and leave the wordmark upright. */
 .img-wrapper::before {
     content: "";
     position: absolute;

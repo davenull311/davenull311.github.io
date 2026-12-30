@@ -1,4 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 44" fill="none" stroke-width="6">
-  <path stroke="#152847" d="M5 35V9h7a13 13 0 0 1 0 26ZM40 38V9l19 26V6"/>
-  <path stroke="#2961df" d="M24 42 37 2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>/dave/null</title>
+  <!-- Compact /d for the browser tab. The full name is live text in the header. -->
+  <rect width="48" height="48" rx="10" fill="#edf4ff"/>
+  <path stroke="#235ad2" stroke-width="5" d="M6 41 17 7"/>
+  <path stroke="#142542" stroke-width="5" fill="none" d="M39 7v30m0-11a9 10 0 1 1-18 0 9 10 0 1 1 18 0"/>
 </svg>
