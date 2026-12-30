@@ -34,6 +34,24 @@ def check_wordmark(page):
     }"""), page.url
 
 
+def check_filter_layout(page, width):
+    """Catch fallback browser styling and overlapping labels at both breakpoints."""
+    fields = page.get_by_role("form", name="Filter projects")
+    expect(fields).to_be_visible()
+    category = fields.get_by_role("combobox", name="Category", exact=True)
+    technology = fields.get_by_role("combobox", name="Technology", exact=True)
+    left, right = category.bounding_box(), technology.bounding_box()
+    assert left["height"] >= 44 and right["height"] >= 44, width
+    assert abs(left["width"] - right["width"]) < 1, width
+    if width <= 704:
+        assert left["y"] + left["height"] < right["y"], width
+    else:
+        assert left["y"] == right["y"] and left["x"] + left["width"] < right["x"], width
+    # Guard against a spare grid column or a control rendered at its intrinsic width.
+    bounds = fields.bounding_box()
+    assert abs(right["x"] + right["width"] - bounds["x"] - bounds["width"]) < 1, width
+
+
 def check_site(browser, origin):
     page = browser.new_page(base_url=origin)
     errors = []
@@ -49,6 +67,8 @@ def check_site(browser, origin):
             page.evaluate("document.fonts.ready")
             expect(page.locator("h1")).to_be_visible()
             check_wordmark(page)
+            if path == "/projects/":
+                check_filter_layout(page, width)
             if width > 704:
                 assert page.evaluate("""
                     document.querySelector('.brand').getBoundingClientRect().right <
@@ -122,18 +142,28 @@ def check_projects(browser, origin):
     expect(visible.first).to_have_attribute("id", "local-websites")
     category = page.locator('[name="category"]')
     technology = page.locator('[name="tech"]')
+    # The custom icons must leave native keyboard controls and labels intact.
+    category.focus()
+    page.keyboard.press("Tab")
+    expect(technology).to_be_focused()
+    page.keyboard.press("Tab")
+    expect(page.get_by_role("button", name="Clear filters")).to_be_focused()
     technology.select_option("Java")
     expect(visible).to_have_count(1)
     expect(visible.first).to_have_attribute("id", "seaport")
     category.select_option("AI & machine learning")
     expect(page.locator("#no-results")).to_be_visible()
+    expect(page.locator("#filters output")).to_have_text("0 of 7 projects")
     technology.select_option("Python")
     expect(visible).to_have_count(2)
     technology.select_option("TensorFlow")
     page.reload()
     expect(visible).to_have_count(1)
     expect(visible.first).to_have_attribute("id", "image-recognition")
-    page.get_by_text("Clear filters").click()
+    page.get_by_role("button", name="Clear filters").press("Enter")
+    expect(category).to_have_value("")
+    expect(technology).to_have_value("")
+    expect(page.locator("#filters output")).to_have_text("7 of 7 projects")
     expect(visible).to_have_count(7)
     expect(visible.first).to_have_attribute("id", "local-websites")
     page.goto("/projects/?tech=Python#puzzle")
