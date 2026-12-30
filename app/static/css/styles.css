@@ -261,3 +261,33 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+/* The showcase spans the grid, while ordinary projects retain their usual tiles. */
+.projects-grid:has(#local-websites) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 4rem) 5rem;
+}
+#local-websites {
+    grid-column: 1 / -1;
+    max-width: 1280px;
+    margin: 0 auto;
+    border: 0;
+    padding: 0;
+    cursor: auto;
+    line-height: 1.5;
+}
+#local-websites h2 { font-size: clamp(1.75rem, 4vw, 3rem); margin: 0; line-height: 1.1; }
+#local-websites p, #local-websites .notes { max-width: 76ch; }
+#local-websites .demo-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 315px), 1fr));
+    gap: 2rem 1.5rem;
+    margin: 1.75rem 0;
+}
+.demo-list a { display: block; color: #222; text-decoration: none; }
+.demo-list a:hover strong { text-decoration: underline; }
+.demo-list a:focus-visible { outline: 3px solid #1654ad; outline-offset: 4px; }
+.demo-list img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.demo-list strong { display: flex; justify-content: space-between; margin-top: .6rem; font-size: 1.25rem; }
+.demo-list a > span { color: #525252; }
+#local-websites .expand-btn { min-height: 44px; padding: .6rem 1.25rem; background: #333; color: white; border: 0; border-radius: 5px; cursor: pointer; }
+#local-websites .notes { margin-bottom: 1rem; }
