@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="{% block description %}Dave Null, software engineer in Knoxville, Tennessee. Explore my projects, technical skills and résumé.{% endblock %}">
+  <meta name="description" content="{% block description %}Dave Null, Linux systems engineer in Knoxville, Tennessee. Explore my projects, technical skills and résumé.{% endblock %}">
   <title>{% block title %}{{ config.NAME }} · {{ config.ROLE }}{% endblock %}</title>
   <link rel="canonical" href="{{ config.SITE_URL.rstrip('/') }}{{ request.path }}">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/monogram.svg') }}">
@@ -19,12 +19,10 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="masthead">
     <div class="bar wrap">
-      <a class="brand" href="{{ url_for('index') }}" aria-label="Dave Null home">
-        <img src="{{ url_for('static', filename='icons/monogram.svg') }}" width="54" height="38" alt="">
-      </a>
+      <a class="brand" href="{{ url_for('index') }}" aria-label="/dave/null home"><span>/</span>dave<span>/</span>null</a>
       <nav id="navigation" aria-label="Main">
         {% for endpoint, title in navigation %}
-          <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ title }}</a>
+          <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint or (endpoint == "projects" and request.endpoint == "infrastructure") %} aria-current="page"{% endif %}>{{ title }}</a>
         {% endfor %}
       </nav>
       {# Without JS the navigation stays visible and wraps onto a second row. #}

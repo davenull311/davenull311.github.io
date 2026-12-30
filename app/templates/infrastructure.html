@@ -1,0 +1,90 @@
+{% extends "page.html" %}
+{% set page_title = 'Research cloud' %}
+{% block description %}Explore a sample OpenStack and Ceph architecture and change a workload to see how shared resources limit throughput.{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/infrastructure.css') }}">
+  <script defer src="{{ url_for('static', filename='js/infrastructure.js') }}"></script>
+{% endblock %}
+
+{# Labels carry the meaning. The line icons and connectors are decorative. #}
+{% macro node_icon(kind) %}
+  {% set shapes = {
+    'user': 'M16 11a6 6 0 1 1 12 0 6 6 0 1 1-12 0M10 36v-5a12 10 0 0 1 24 0v5Z',
+    'api': 'M5 7h34v30H5zM5 15h34M10 11h1m4 0h1M17 22l-5 4 5 4m10-8 5 4-5 4m-3-10-4 12',
+    'route': 'M5 16h10v11H5zM29 4h10v10H29zM29 30h10v10H29zM15 22h7V9h7M22 22v13h7',
+    'server': 'M5 6h34v13H5zM5 25h34v13H5zM10 12h1m4 0h1m-6 19h1m4 0h1m10 0h7m-7-19h7',
+    'chip': 'M9 9h26v26H9zM16 16h12v12H16zM16 4v5m12-5v5M16 35v5m12-5v5M4 16h5m-5 12h5m26-12h5m-5 12h5',
+    'network': 'M16 4h12v10H16zM4 29h12v10H4zM28 29h12v10H28zM22 14v8M10 29v-7h24v7',
+    'disk': 'M6 10a16 6 0 1 1 32 0 16 6 0 1 1-32 0M6 10v24a16 6 0 0 0 32 0V10M6 22a16 6 0 0 0 32 0'
+  } %}
+  <svg aria-hidden="true" viewBox="0 0 44 44" fill="none" stroke="currentColor"
+       stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="{{ shapes[kind] }}"/></svg>
+{% endmacro %}
+
+{% block body %}
+  <a class="back" href="{{ url_for('projects', _anchor='infrastructure') }}">← Back to Projects</a>
+  <h2>Trace a workload</h2>
+  <p>This fictional cloud illustrates two paths through OpenStack and Ceph. All capacities are examples. The diagram is independent of ORNL and uses no live data.</p>
+  <div class="path-switch" role="group" aria-label="Workload path" hidden>
+    {% for path in paths %}
+      <button type="button" aria-controls="{{ path.id }}">{{ path.label }}</button>
+    {% endfor %}
+  </div>
+  {# Without scripts both explanations are complete, ordered walkthroughs.
+     With scripts each node selects its corresponding step by position. #}
+  {% for path in paths %}
+    <section id="{{ path.id }}" class="path" aria-label="{{ path.label }}">
+      <h3>{{ path.label }}</h3>
+      <p>{{ path.description }}</p>
+      <div class="nodes" role="group" aria-label="Inspect a step" hidden>
+        {% for kind, label, title, text, check in path.steps %}
+          <button type="button" aria-controls="{{ path.id }}-{{ loop.index }}">
+            {{ node_icon(kind) }}{{ label }}
+          </button>
+        {% endfor %}
+      </div>
+      <div aria-live="polite">
+        {% for kind, label, title, text, check in path.steps %}
+          <div id="{{ path.id }}-{{ loop.index }}" class="step">
+            <div class="category">{{ loop.index }} / {{ path.steps | length }} · {{ label }}</div>
+            <h3>{{ title }}</h3>
+            <p>{{ text }}</p>
+            <p><strong>What I’d check</strong> · {{ check }}</p>
+          </div>
+        {% endfor %}
+      </div>
+      <button type="button" class="next" hidden>Next step →</button>
+    </section>
+  {% endfor %}
+
+  <section class="capacity" aria-labelledby="limits">
+    <h2 id="limits">Where does the workload slow down?</h2>
+    <p>Each worker requests 100 MB/s. The slowest shared resource sets the ceiling. Try adding workers, then change which resource is constrained.</p>
+    <div class="model" hidden>
+      <div class="settings">
+        <label for="workers">Workers <output for="workers" id="worker-count">8</output></label>
+        <input type="range" id="workers" min="1" max="24" value="8">
+        <label for="scenario">Capacity scenario</label>
+        <select id="scenario">
+          <option value="shared">Shared storage</option>
+          <option value="busy">Busy compute host</option>
+          <option value="link">Narrow network link</option>
+        </select>
+      </div>
+      <div class="meters">
+        {% for label in ['Worker demand', 'Compute', 'Network', 'Storage'] %}
+          <label>{{ label }} <span></span>
+            <meter min="0" max="2400" value="0"></meter>
+          </label>
+        {% endfor %}
+      </div>
+      <div class="estimate" role="status"></div>
+    </div>
+    <details>
+      <summary>How the estimate works</summary>
+      <p>The estimate takes the minimum of demand and three aggregate capacities, all expressed in MB/s. For example, 16 workers request 1,600 MB/s. With 2,000 MB/s of compute, 1,500 MB/s of network and 1,000 MB/s of storage, throughput tops out at 1,000 MB/s. That’s 62.5 MB/s per worker with equal sharing.</p>
+      <p>This simplified model assumes steady sequential reads. Real workloads also depend on caching, latency, request size and other users.</p>
+    </details>
+  </section>
+  <p class="references">Further reading · <a href="https://docs.openstack.org/nova/latest/admin/scheduling.html">Nova scheduling</a> · <a href="https://docs.ceph.com/en/latest/rbd/rbd-openstack/">Ceph block devices with OpenStack</a></p>
+{% endblock %}

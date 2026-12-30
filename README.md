@@ -1,8 +1,8 @@
-# Dave Null · Software engineering portfolio
+# /dave/null · Research computing and software engineering
 
 [Portfolio](https://davenull311.github.io/) · [Projects](https://davenull311.github.io/projects/#local-websites) · [Résumé](https://davenull311.github.io/static/resume.pdf)
 
-A digital business card with a Smoky Mountains backdrop, a downloadable contact card, a camera jigsaw, nine interface examples and five interactive website demos. Flask renders the templates during development. Frozen-Flask turns them into ordinary HTML, CSS, scripts and assets for GitHub Pages. Visitors need no Python runtime or account.
+My digital business card connects my work in research computing with projects in AI, simulation and web development. Explore the [project catalog](https://davenull311.github.io/projects/) or [trace a workload through a sample research cloud](https://davenull311.github.io/projects/infrastructure/). Flask renders the templates during development. Frozen-Flask turns them into ordinary HTML, CSS, scripts and assets for GitHub Pages. Visitors need no Python runtime or account.
 
 [![Business card on desktop](docs/desktop.webp)](docs/desktop.webp)
 
@@ -46,15 +46,17 @@ python -m playwright install chromium
 python tools/check_browser.py
 ```
 
-Set `CHROMIUM_PATH` to an existing Chromium executable to skip the browser installation. The script starts its own loopback server. It checks the six portfolio pages at seven widths, opens all five business demos, tests the theme and keyboard menu, exercises the terminal and verifies a script-free visit. It also completes a puzzle with drag, touch and keyboard input, tests camera denial and a synthetic video stream, and exercises the gallery filters and all nine examples. Use a physical camera and phone for final device checks. Confirm actual phone, messaging and contact-import behavior on a device before publishing changes to the contact data.
+Set `CHROMIUM_PATH` to an existing Chromium executable to skip the browser installation. The script starts its own loopback server. It checks seven pages at seven widths, tests category and technology filters, verifies the capacity model and both architecture diagrams, opens all five business demos, tests the theme and keyboard menu, exercises the terminal and verifies a script-free visit. It also completes a puzzle with drag, touch and keyboard input, tests camera denial and a synthetic video stream, and exercises the gallery filters and all nine examples. Use a physical camera and phone for final device checks. Confirm actual phone, messaging and contact-import behavior on a device before publishing changes to the contact data.
 
 ## Where to edit
 
 | Change | Source and behavior |
 | --- | --- |
 | Name, title, contact links and profiles | [config.py](config.py) supplies public values for the templates and contact download. Keep the formatted phone label and dialable number in sync. The structured surname and given name are in the vCard route. |
+| Work history | Edit [experience.html](app/templates/experience.html) once to update About and the web résumé. The downloadable PDF is maintained separately. |
+| Projects | [projects.py](app/projects.py) defines the display order, links, categories and technology badges. |
 | Portrait | [app/static/images](app/static/images) retains the original JPG. The card uses a square 512 px WebP derivative. Replace both when updating the portrait. |
-| Navigation and routes | [app/__init__.py](app/__init__.py) contains the application factory, navigation order and project list. Match each endpoint to its directory name. |
+| Navigation and routes | [app/__init__.py](app/__init__.py) contains the application factory and navigation order. Match each endpoint to its directory name. |
 | Page copy and shared elements | [app/templates](app/templates) contains the base layout, interior page layout, shared macros and six pages. The home page uses a separate card inside the same navigation and footer. |
 | Typography, color and breakpoints | [styles.css](app/static/css/styles.css) defines the palette, grid and phone layout. [terminal.css](app/static/css/terminal.css) loads only on Skills. |
 | Skills and examples | [skills.json](app/static/skills.json) supplies the catalog. The browser reads the rendered entries, including multiword skill names. The terminal only matches text commands and never executes code. |
@@ -64,6 +66,22 @@ Set `CHROMIUM_PATH` to an existing Chromium executable to skip the browser insta
 The theme toggle stores only the selected color scheme in local storage. If storage is disabled, it still works until the next page load. Without JavaScript the navigation stays visible, and the skills catalog and project notes use native disclosure controls.
 
 The project pages share [theme.css](app/static/css/theme.css) and [theme.js](app/static/js/theme.js) with the portfolio. [lab.css](app/static/css/lab.css) contains the smaller demo header and controls. Both pages honor the portfolio’s saved color scheme. Individual component previews keep their own palettes.
+
+## Explore the catalog
+
+[Projects preview](docs/projects.webp) · [Architecture preview](docs/architecture.webp)
+
+The default order follows [PROJECTS](app/projects.py), with **Local Business Websites** first. The catalog links directly to the public repositories for [GenAI RAG](https://github.com/davenull311/GenAI_RAG), [Image Recognition](https://github.com/davenull311/image-recognition-app) and [SeaPort](https://github.com/davenull311/SeaPort). Each repository explains how to run the software locally. The portfolio itself runs only static browser demos.
+
+Category and technology selections apply together. Try [Python projects](https://davenull311.github.io/projects/?tech=Python) or [Java simulations](https://davenull311.github.io/projects/?category=Simulation&tech=Java). Selections are stored in the URL, so you can copy a filtered link. Clear filters to restore every project. A direct project fragment such as `#puzzle` takes priority over conflicting filters. If scripts are blocked, all seven entries and their links remain available.
+
+### Research cloud
+
+[Launch the example](https://davenull311.github.io/projects/infrastructure/). Choose a path, then select a node or use **Next step**. Each stage pairs an explanation with a diagnostic question. The architecture is a fictional teaching example. It contains no employer topology, operational telemetry or connections to a running cloud.
+
+- [architecture.py](app/architecture.py) describes a VM launch and a dataset read. [The template](app/templates/infrastructure.html) renders the complete walkthroughs before JavaScript selects individual steps.
+- [infrastructure.js](app/static/js/infrastructure.js) estimates aggregate throughput as the smallest of worker demand, compute capacity, network capacity and storage capacity. Each worker requests 100 MB/s. With 16 workers and the shared storage scenario, demand reaches 1,600 MB/s and storage limits throughput to 1,000 MB/s. The estimated rate per worker is 62.5 MB/s.
+- The numbers are illustrative. Real applications depend on additional factors such as cache behavior and latency. The example links to the [Nova scheduler](https://docs.openstack.org/nova/latest/admin/scheduling.html) and [Ceph block device](https://docs.ceph.com/en/latest/rbd/rbd-openstack/) documentation.
 
 ## Play Puzzle
 
@@ -94,7 +112,7 @@ A new game takes over only after the image decodes or the muted video starts pla
 | [Animated checkbox](legacy/webcomponents/checkbox/checkbox.html) | A native labeled checkbox drives a border transition and remains available in forced colors. |
 | [Responsive cards](legacy/webcomponents/responsivecards/responsivecards.html) | An intrinsic CSS grid responds to the container. Narrow the frame to force wrapping. |
 | [Social dropdown](legacy/webcomponents/socialdropdown/socialdropdown.html) | Native disclosure keeps profile links usable with a keyboard or touch. |
-| [Rotating border](legacy/webcomponents/rotatingborder/rotatingborder.html) | A pseudo-element rotates without moving the initials. |
+| [Rotating border](legacy/webcomponents/rotatingborder/rotatingborder.html) | A pseudo-element rotates without moving the wordmark. |
 | [Expanding button](legacy/webcomponents/hoveranimation/hoveranimation.html) | Hover and focus preview the fill. Pressing the button pins it. |
 | [Bouncing loader](legacy/webcomponents/loadinganimation/loadinganimation.html) | Three delayed animations share one set of keyframes. |
 | [Collapsible text](legacy/webcomponents/collapsible-html/collapsible-html.html) | The browser manages the expanded state without scripting. |
@@ -123,7 +141,16 @@ Each directory has an `index.html` entry point and a `preview.jpg` thumbnail. Pr
 
 To refresh these builds, first generate all five templates in the separate Local-Websites workspace using its demo settings. Then run `python tools/update_local_websites.py ../Local-Websites` from this repository. Review the diff for obsolete files before committing. The importer writes into the five existing directories and adds the return ribbon. Manual edits to generated pages will be overwritten.
 
-For an additional project, create its own folder under `app/static/` and append a record to `PROJECTS`. Give it a unique `id`, title, description, tech stack, optional notes and a `folder` relative to the static root. The `demos` list contains tuples of subdirectory, display name and category. Supply an entry page and preview for each tuple. Add a path assertion in [tests/test_site.py](tests/test_site.py) for any new permanent URL.
+To add a project, append an entry to [projects.py](app/projects.py) with a stable `id`, `title`, `description`, `category`, `tech_stack` list and optional `notes`. Choose exactly one destination type.
+
+| Key | Destination |
+| --- | --- |
+| `repository` | A full GitHub repository URL. |
+| `endpoint` | A Flask endpoint such as `infrastructure`. Include an `action` label. |
+| `entry` | A file served by a registered blueprint named after the project ID. Include an `action` label. |
+| `demos` | A collection with a `folder` under `app/static/` and tuples of subdirectory, display name and category. Supply an entry page and preview for each tuple. |
+
+Filters populate from the catalog. Preserve capitalization to avoid duplicate options. Add permanent path assertions in [tests/test_site.py](tests/test_site.py) and update the expected catalog count in [check_browser.py](tools/check_browser.py).
 
 ## Publishing and assets
 

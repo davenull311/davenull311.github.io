@@ -4,7 +4,7 @@
 class Config:
     # Keep numbers in international format for call, text and address-book links.
     NAME = "Dave Null"
-    ROLE = "Software Engineer"
+    ROLE = "Linux Systems Engineer"
     LOCATION = "Knoxville, TN"
     PHONE = "+17175126904"
     PHONE_LABEL = "(717) 512-6904"

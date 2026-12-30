@@ -9,7 +9,7 @@ from threading import Thread
 from playwright.sync_api import expect, sync_playwright
 
 BUILD = Path(__file__).resolve().parents[1] / "build"
-PAGES = ("/", "/about/", "/skills/", "/projects/", "/resume/", "/contact/")
+PAGES = ("/", "/about/", "/skills/", "/projects/", "/projects/infrastructure/", "/resume/", "/contact/")
 SIZES = [(320, 640), (390, 844), (704, 900), (705, 900), (768, 1024), (1024, 768), (1440, 900)]
 
 
@@ -34,6 +34,12 @@ def check_site(browser, origin):
             page.goto(path)
             page.evaluate("document.fonts.ready")
             expect(page.locator("h1")).to_be_visible()
+            expect(page.locator(".brand")).to_have_text("/dave/null")
+            if width > 704:
+                assert page.evaluate("""
+                    document.querySelector('.brand').getBoundingClientRect().right <
+                    document.querySelector('nav').getBoundingClientRect().left
+                """), (path, width)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (path, width)
             assert page.locator("nav").is_visible() == (width > 704), (path, width)
 
@@ -86,6 +92,67 @@ def check_site(browser, origin):
     plain.locator("nav").get_by_text("Skills").click()
     plain.locator(".catalog summary").first.click()
     expect(plain.locator(".catalog .work").first).to_be_visible()
+
+
+def check_projects(browser, origin):
+    """Check intersecting filters, shared URLs and the interactive capacity model."""
+    page = browser.new_page(base_url=origin, viewport={"width": 390, "height": 844})
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.goto("/projects/")
+    visible = page.locator(".project:visible")
+    expect(visible.first).to_have_attribute("id", "local-websites")
+    category = page.locator('[name="category"]')
+    technology = page.locator('[name="tech"]')
+    technology.select_option("Java")
+    expect(visible).to_have_count(1)
+    expect(visible.first).to_have_attribute("id", "seaport")
+    category.select_option("AI & machine learning")
+    expect(page.locator("#no-results")).to_be_visible()
+    technology.select_option("Python")
+    expect(visible).to_have_count(2)
+    technology.select_option("TensorFlow")
+    page.reload()
+    expect(visible).to_have_count(1)
+    expect(visible.first).to_have_attribute("id", "image-recognition")
+    page.get_by_text("Clear filters").click()
+    expect(visible).to_have_count(7)
+    expect(visible.first).to_have_attribute("id", "local-websites")
+    page.goto("/projects/?tech=Python#puzzle")
+    expect(page.locator("#puzzle")).to_be_visible()
+    page.goto("/projects/?category=Infrastructure")
+    expect(visible).to_have_count(1)
+    page.locator("#infrastructure .button").click()
+    for path in ("launch", "read"):
+        page.locator(f'.path-switch [aria-controls="{path}"]').click()
+        panel = page.locator("#" + path)
+        for index in range(1, 5):
+            panel.locator(".nodes button").nth(index - 1).press("Enter")
+            expect(page.locator(f"#{path}-{index}")).to_be_visible()
+            expect(panel.locator(".step:visible")).to_have_count(1)
+        panel.locator(".next").click()
+        expect(page.locator(f"#{path}-1")).to_be_visible()
+    workers = page.locator("#workers")
+    result = page.locator(".estimate")
+    workers.press("Home")
+    expect(result).to_contain_text("100 MB/s total")
+    workers.fill("16")
+    expect(result).to_contain_text("62.5 MB/s per worker")
+    for profile, limit in [("busy", "Compute"), ("link", "Network"), ("shared", "Storage")]:
+        page.select_option("#scenario", profile)
+        expect(result).to_contain_text(limit + " is at capacity")
+        expect(page.locator(".limiting")).to_have_count(1)
+    page.locator(".back").click()
+    expect(page.locator("#infrastructure")).to_be_in_viewport()
+    assert not errors, errors
+    page.close()
+
+    plain = browser.new_page(base_url=origin, java_script_enabled=False)
+    plain.goto("/projects/")
+    expect(plain.locator(".project:visible")).to_have_count(7)
+    plain.locator("#infrastructure .button").click()
+    expect(plain.locator(".step:visible")).to_have_count(8)
+    plain.close()
 
 
 def check_interactive(browser, origin):
@@ -219,6 +286,7 @@ if __name__ == "__main__":
         try:
             browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
             check_site(browser, f"http://127.0.0.1:{server.server_port}")
+            check_projects(browser, f"http://127.0.0.1:{server.server_port}")
             check_interactive(browser, f"http://127.0.0.1:{server.server_port}")
             browser.close()
         finally:
