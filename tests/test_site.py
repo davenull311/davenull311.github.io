@@ -73,6 +73,17 @@ class PortfolioTests(unittest.TestCase):
                     if url.fragment and target in self.pages:
                         self.assertIn(unquote(url.fragment), self.pages[target].ids)
 
+    def test_wordmark(self):
+        """Ensure the main and standalone headers share one vector asset."""
+        logo = "/static/icons/wordmark.svg"
+        routes = ["/", "/projects/infrastructure/", "/legacy/puzzle/puzzle.html",
+                  "/legacy/webcomponents/index.html"]
+        for route in routes:
+            path = self.root / route.lstrip("/")
+            document = self.pages[path / "index.html" if path.is_dir() else path]
+            with self.subTest(route=route):
+                self.assertEqual([urljoin(route, link) for link in document.links].count(logo), 1)
+
     def test_public_demo_paths(self):
         # Independent of PROJECTS so an accidental change to the catalog fails.
         showcase = self.pages[self.root / "projects/index.html"]

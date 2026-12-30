@@ -20,6 +20,20 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_wordmark(page):
+    """The link must stay a single loaded image, even under cached grid styles."""
+    brand = page.locator("a.brand")
+    expect(brand).to_have_accessible_name("/dave/null home")
+    expect(brand).to_have_text("")
+    logo = brand.locator("img")
+    expect(logo).to_be_visible()
+    assert logo.evaluate("""img => {
+        const {width, height} = img.getBoundingClientRect();
+        return img.complete && img.naturalWidth > 0 && width >= 80 &&
+               Math.abs(width - 5 * height) < 1;
+    }"""), page.url
+
+
 def check_site(browser, origin):
     page = browser.new_page(base_url=origin)
     errors = []
@@ -34,7 +48,7 @@ def check_site(browser, origin):
             page.goto(path)
             page.evaluate("document.fonts.ready")
             expect(page.locator("h1")).to_be_visible()
-            expect(page.locator(".brand")).to_have_text("/dave/null")
+            check_wordmark(page)
             if width > 704:
                 assert page.evaluate("""
                     document.querySelector('.brand').getBoundingClientRect().right <
@@ -50,6 +64,10 @@ def check_site(browser, origin):
     page.keyboard.press("Escape")
     expect(page.locator("#menu")).to_be_focused()
     page.locator("#theme").click()
+    # Reproduce the former grid rule that stacked the four text fragments.
+    old_style = page.add_style_tag(content="a.brand { display: grid !important; }")
+    check_wordmark(page)
+    old_style.evaluate("style => style.remove()")
     page.locator("#menu").click()
     page.locator("nav").get_by_text("Skills").click()
     expect(page.locator("#theme")).to_have_attribute("aria-pressed", "true")
@@ -179,6 +197,7 @@ def check_interactive(browser, origin):
     """)
     page.goto("/projects/")
     page.locator("#puzzle .button").click()
+    check_wordmark(page)
     expect(page.locator("#targets button")).to_have_count(9)
     assert page.evaluate("window.requests") == 0
 
@@ -236,6 +255,7 @@ def check_interactive(browser, origin):
     expect(page.locator("#progress")).to_have_text("1 / 9 placed")
     page.locator('a[href="/projects/#puzzle"]').click()
     page.locator("#webcomponents .button").click()
+    check_wordmark(page)
 
     for width, height in SIZES:
         page.set_viewport_size({"width": width, "height": height})

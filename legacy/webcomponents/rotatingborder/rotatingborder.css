@@ -7,12 +7,9 @@ body { --surface: #17223d; }
     aspect-ratio: 1;
     margin: .8rem;
     border-radius: 50%;
-    font: 800 1rem system-ui, sans-serif;
-    letter-spacing: -.05em;
-    color: #142542;
+    color-scheme: light; /* The badge stays white in either theme. */
     background: white;
 }
-.img-wrapper b { color: #235ad2; }
 /* Rotate only the outer ring and leave the wordmark upright. */
 .img-wrapper::before {
     content: "";
