@@ -1,30 +1,28 @@
 label {
-    display: block;
-    width: 50px;
-    height: 50px;
-    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: white;
+    padding: 1.2rem 1.5rem;
+    border-radius: 1rem;
+    box-shadow: 0 .35rem 1rem #18398214;
 }
-
-input{
-    position: absolute;
-    transform: scale(0);
+/* Hide the native glyph only while its replacement can be drawn. The border
+   becomes the two strokes of a check without moving the text next to it. */
+@media (forced-colors: none) {
+    input { position: absolute; opacity: 0; }
+    input:focus-visible + .checkbox { outline: 3px solid #284cce; outline-offset: 5px; }
+    .checkbox {
+        width: 2rem;
+        height: 2rem;
+        border: 3px solid #284cce;
+        border-radius: .45rem;
+        transition: transform .3s, border-color .3s, border-radius .3s;
+    }
+    input:checked + .checkbox {
+        transform: translateY(-.25rem) rotate(45deg) scaleX(.5);
+        border-color: transparent #007951 #007951 transparent;
+        border-radius: 0;
+    }
 }
-
-input:checked ~ .checkbox{
-    transform: rotate(45deg);
-    width: 20px;
-    margin-left: 16px;
-    border-color: #24c78e;
-    border-top-color: transparent;
-    border-left-color: transparent;
-    border-radius: 0;
-}
-
-.checkbox{
-    display: block;
-    width: inherit;
-    height: inherit;
-    border: 3px solid #434343;
-    border-radius: 6px;
-    transition: all 0.375s;
-}
+@media (forced-colors: active) { .checkbox { display: none; } }

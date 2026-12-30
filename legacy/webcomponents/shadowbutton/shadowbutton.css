@@ -1,34 +1,26 @@
-.shadowBtn{
-    width: 120px;
-    height: 60px;
-    border: 2px solid blue;
-    border-radius: 10px;
-    background-color: lightgray;
-    cursor: pointer;
+body { --surface: #f0eaff; }
+.shadowBtn {
     position: relative;
+    border: 0;
+    border-radius: .8rem;
+    padding: 1rem 2rem;
+    background: #5d37b3;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+    transition: transform .28s;
 }
-
-.shadowBtn:hover{
-    background-color: white;
-    color: black;
-    transition: 1s ease;
-}
-
-.shadowBtn::before{
-    content: '';
+/* Keep the shadow on the ground as the button rises. */
+.shadowBtn::before {
+    content: "";
     position: absolute;
-    left: 0;
-    top: 50px;
-    background: transparent;
-    height: 50%;
-    width: 100%;
-    transform: perspective(1em)
-    rotateX(40deg) scale(1, 0.35);
-    filter: blur(8px);
-    transition: 1s ease;
+    inset: 100% 5% auto;
+    height: .5rem;
+    background: #3e188966;
+    filter: blur(.35rem);
+    transition: transform .28s, opacity .28s;
+    pointer-events: none;
 }
-
-.shadowBtn:hover::before{
-    background: white;
-    top: 70px;
-}
+.shadowBtn:hover { background: #492495; }
+.shadowBtn[aria-pressed="true"] { transform: translateY(-.75rem); }
+.shadowBtn[aria-pressed="true"]::before { transform: translateY(.75rem) scaleX(1.15); opacity: .6; }

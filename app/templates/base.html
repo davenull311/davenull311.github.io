@@ -10,12 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/monogram.svg') }}">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/manrope.woff2') }}">
   {# Apply a saved theme before the first paint. Storage may be disabled. #}
-  <script>
-    try {
-      const theme = localStorage.getItem('portfolio-theme');
-      if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
-    } catch { /* Use the default palette. */ }
-  </script>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
   <script defer src="{{ url_for('static', filename='js/scripts.js') }}"></script>
   {% block head %}{% endblock %}

@@ -1,6 +1,24 @@
-<html>
-    <link href="hoveranimation.css" rel="stylesheet" />
-    <button class="hover_button">
-        Hover on me <i class="right-arrow-right-line"></i>
-    </button>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Expanding button · Dave Null</title>
+    <link rel="stylesheet" href="../demo.css">
+    <link rel="stylesheet" href="hoveranimation.css">
+</head>
+<body>
+    <main>
+        <button class="hover_button" aria-pressed="false">
+            Pin effect <span aria-hidden="true">→</span>
+        </button>
+        <script>
+            // Touch users can keep the expanded state after releasing the button.
+            const button = document.querySelector('button');
+            button.addEventListener('click', () => {
+                button.ariaPressed = String(button.ariaPressed !== 'true');
+            });
+        </script>
+    </main>
+</body>
 </html>

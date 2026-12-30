@@ -1,42 +1,106 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <title> Camera Puzzle </title>
-        <script src="puzzle.js"></script>
-        <link href="puzzleStyle.css" rel="stylesheet" />
-    </head>
-
-    <body onload="main()">
-        <canvas id="puzzleCanvas"></canvas>
-        <div id="menuItems" class="menu">
-            <div id="menu">
-                <div id="controls">
-                    <img src = "images/puzzle_cam_logo.png" style = 'width: 95%;'/><br><br>
-                    Difficulty: <select id="difficulty" onchange="setDifficulty()">
-                        <option value="easy">Easy</option>
-                        <option value="medium">Medium</option>
-                        <option value="hard">Hard</option>
-                        <option value="insane">Insane</option>
-                    </select>
-                    <br><br>
-                    <button onclick="restart()">Start</button>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Play a jigsaw puzzle with a sample picture, a local photo or your live camera.">
+    <title>Puzzle · Dave Null</title>
+    <script src="../../static/js/theme.js"></script>
+    <link rel="stylesheet" href="../../static/css/lab.css">
+    <link rel="stylesheet" href="puzzleStyle.css">
+    <script type="module" src="puzzle.js"></script>
+</head>
+<body>
+    <header>
+        <nav aria-label="Portfolio">
+            <a class="brand" href="/"><img src="../../static/icons/monogram.svg" width="54" height="38" alt=""> Dave Null</a>
+            <a href="/projects/#puzzle">← Projects</a>
+        </nav>
+    </header>
+    <main>
+        <div class="row heading">
+            <h1>Puzzle</h1>
+            <button id="stop" hidden>Stop camera</button>
+            <button class="primary" id="new-game">New game</button>
+        </div>
+        <noscript>Enable JavaScript to shuffle and place the puzzle pieces.</noscript>
+        <div class="row stats">
+            <strong id="level"></strong>
+            <span id="progress"></span>
+            <span id="time" role="timer" aria-label="Elapsed time">00:00</span>
+        </div>
+        <div class="workspace">
+            <section aria-label="Jigsaw board">
+                <!-- The canvas handles pixels. Native buttons over the same area
+                     expose each cell's state to touch, keyboards and screen readers. -->
+                <div id="board">
+                    <canvas id="puzzleCanvas" aria-hidden="true"></canvas>
+                    <div id="targets" role="group" aria-label="Piece destinations"></div>
                 </div>
+            </section>
+            <section class="panel rack" aria-label="Puzzle pieces">
+                <div class="row">
+                    <h2>Pieces</h2>
+                    <div class="pager">
+                        <button id="previous" aria-label="Previous pieces">←</button>
+                        <span id="page"></span>
+                        <button id="next" aria-label="Next pieces">→</button>
+                    </div>
+                </div>
+                <div id="tray"></div>
+                <div id="result" hidden>
+                    <h2>Puzzle complete!</h2>
+                    <p></p>
+                    <button id="again" class="primary">Play again</button>
+                </div>
+                <div class="row options">
+                    <label><input id="guide" type="checkbox" checked> Guide</label>
+                    <label><input id="sound" type="checkbox"> Sound</label>
+                    <button id="hint" disabled>Hint</button>
+                </div>
+            </section>
+        </div>
+        <p role="status" id="status">Loading picture…</p>
+        <details>
+            <summary>How to play</summary>
+            <p>Drag a piece onto the picture, or select a piece and tap its spot.
+                Correct pieces lock into place. Switch off Guide to hide the picture.
+                Hint highlights the selected piece’s destination.</p>
+            <p>With a keyboard, choose a piece with Enter or Space, move with the arrow keys,
+                and press Enter to place it. Escape cancels your selection.
+                The timer starts when you select the first piece.</p>
+        </details>
+        <a class="source" href="https://github.com/davenull311/davenull311.github.io/tree/main/legacy/puzzle">View source on GitHub →</a>
+    </main>
+    <dialog id="settings" aria-labelledby="settings-title">
+        <form id="setup">
+            <div class="row">
+                <h2 id="settings-title">New game</h2>
+                <button id="cancel" type="button">Cancel</button>
             </div>
-        </div>
-
-        <div id="endScreen" class="menu" style="display: none">
-            <img src = "images/puzzle_cam_logo.png" style = 'width: 95%;'/><br><br>
-            <div id="scoreValue">
-                <!-- show user score -->
-            </div>    
-            
-            <br><br>
-
-            <button onclick="showMenu()">Menu</button>
-        </div>
-        
-        <div id="time"></div>
-
-    </body>
-
+            <label for="difficulty">Difficulty</label>
+            <select id="difficulty">
+                <option value="3">Easy · 3 × 3</option>
+                <option value="5">Medium · 5 × 5</option>
+                <option value="10">Hard · 10 × 10</option>
+                <option value="20">Insane · 20 × 20</option>
+            </select>
+            <fieldset>
+                <legend>Picture</legend>
+                <div class="samples">
+                    <label><input type="radio" name="source" value="dog" checked><img src="../../static/local-websites/appointments/assets/cover.webp" alt="Golden retriever"></label>
+                    <label><input type="radio" name="source" value="house"><img src="../../static/local-websites/contractors/assets/cover.webp" alt="Garden"></label>
+                    <label><input type="radio" name="source" value="coffee"><img src="../../static/local-websites/storefront/assets/cover.webp" alt="Coffee and croissant"></label>
+                    <label><input type="radio" name="source" value="truck"><img src="../../static/local-websites/automotive/assets/cover.webp" alt="Pickup truck"></label>
+                </div>
+                <label><input type="radio" name="source" value="file"> Own photo</label>
+                <input type="file" id="photo" accept="image/*" aria-label="Choose photo">
+                <label><input type="radio" name="source" value="camera"> Live camera</label>
+                <p>Photos and video stay in this browser. Camera access is optional.</p>
+            </fieldset>
+            <p role="alert" id="error"></p>
+            <button class="primary" id="start">Start game</button>
+        </form>
+    </dialog>
+</body>
 </html>

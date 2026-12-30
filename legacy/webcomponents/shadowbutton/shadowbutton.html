@@ -1,4 +1,22 @@
-<html>
-    <link href="shadowbutton.css" rel="stylesheet" />
-    <button class="shadowBtn">Dave Null</button>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shadow button · Dave Null</title>
+    <link rel="stylesheet" href="../demo.css">
+    <link rel="stylesheet" href="shadowbutton.css">
+</head>
+<body>
+    <main>
+        <button class="shadowBtn" aria-pressed="false">Lift button</button>
+        <script>
+            // The accessible pressed state is also the styling hook.
+            const button = document.querySelector('button');
+            button.addEventListener('click', () => {
+                button.ariaPressed = String(button.ariaPressed !== 'true');
+            });
+        </script>
+    </main>
+</body>
 </html>

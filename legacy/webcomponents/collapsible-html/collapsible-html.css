@@ -1,0 +1,6 @@
+/* Native details maintains keyboard support and exposes expanded state. */
+body { --surface: #e1f2eb; }
+details { width: min(100%, 22rem); border-radius: .8rem; padding: 1rem; background: white; }
+summary { padding-block: .65rem; }
+summary::marker { color: #087750; }
+p { margin: .5rem 0 0; font-weight: 400; }

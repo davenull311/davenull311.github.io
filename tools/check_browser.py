@@ -69,8 +69,8 @@ def check_site(browser, origin):
     # Follow links as a visitor would, including the original slashless
     # backlink shipped on every page of the independent demos.
     page.goto("/projects/")
-    page.locator(".project summary").click()
-    expect(page.locator(".project details p")).to_be_visible()
+    page.locator("#local-websites summary").click()
+    expect(page.locator("#local-websites details p")).to_be_visible()
     demos = page.locator(".demo-list a")
     expect(demos).to_have_count(5)
     for link in demos.all():
@@ -88,6 +88,126 @@ def check_site(browser, origin):
     expect(plain.locator(".catalog .work").first).to_be_visible()
 
 
+def check_interactive(browser, origin):
+    """Exercise the published pages using synthetic input, never a real webcam."""
+    page = browser.new_page(base_url=origin, has_touch=True)
+    page.set_default_timeout(5000)
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+
+    # A deterministic, local MediaStream exercises real video playback and
+    # track cleanup. No developer camera or permission prompt is involved.
+    page.add_init_script("""
+        window.requests = 0;
+        navigator.mediaDevices.getUserMedia = async () => {
+            window.requests++;
+            if (!window.allowCamera) throw new Error('Denied');
+            const canvas = document.createElement('canvas');
+            const stream = canvas.captureStream(10);
+            canvas.getContext('2d').fillRect(0, 0, 120, 120);
+            window.track = stream.getVideoTracks()[0];
+            return stream;
+        };
+    """)
+    page.goto("/projects/")
+    page.locator("#puzzle .button").click()
+    expect(page.locator("#targets button")).to_have_count(9)
+    assert page.evaluate("window.requests") == 0
+
+    def target(piece):
+        return page.locator(f'#targets [data-id="{piece.get_attribute("data-id")}"]')
+
+    # Place one by dragging, then rotate to phone width without losing progress.
+    first = page.locator("#tray button").first
+    first.drag_to(target(first))
+    expect(page.locator("#progress")).to_have_text("1 / 9 placed")
+    page.set_viewport_size({"width": 320, "height": 640})
+    expect(page.locator("#tray button")).to_have_count(3)
+    page.locator("#next").tap()
+    first.tap()
+    wrong = (int(first.get_attribute("data-id")) + 1) % 9
+    page.locator(f'#targets [data-id="{wrong}"]').tap()
+    expect(page.locator("#status")).to_contain_text("elsewhere")
+    target(first).tap()
+    expect(page.locator("#progress")).to_have_text("2 / 9 placed")
+    first.press("Enter")
+    page.keyboard.press("ArrowRight")
+    expect(page.locator("#targets button").nth(1)).to_be_focused()
+    page.locator("#hint").press("Enter")
+    page.keyboard.press("Enter")
+    expect(page.locator("#progress")).to_have_text("3 / 9 placed")
+    for _ in range(6):
+        first.tap()
+        target(first).tap()
+    expect(page.locator("#status")).to_contain_text("Puzzle complete")
+    expect(page.locator("#again")).to_be_visible()
+
+    for size in (5, 10, 20):
+        page.click("#new-game")
+        page.select_option("#difficulty", str(size))
+        page.click("#start")
+        expect(page.locator("#targets button")).to_have_count(size ** 2)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+    page.click("#new-game")
+    page.check('input[value="camera"]')
+    page.click("#start")
+    expect(page.locator("#error")).to_contain_text("Camera unavailable")
+    page.set_input_files("#photo", str(BUILD / "static/images/profile.webp"))
+    page.select_option("#difficulty", "3")
+    page.click("#start")
+    expect(page.locator("#targets button")).to_have_count(9)
+    page.evaluate("window.allowCamera = true")
+    page.click("#new-game")
+    page.check('input[value="camera"]')
+    page.click("#start")
+    page.click("#stop")
+    assert page.evaluate("window.track.readyState") == "ended"
+    first.tap()
+    target(first).tap()
+    expect(page.locator("#progress")).to_have_text("1 / 9 placed")
+    page.locator('a[href="/projects/#puzzle"]').click()
+    page.locator("#webcomponents .button").click()
+
+    for width, height in SIZES:
+        page.set_viewport_size({"width": width, "height": height})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    for category, count in (("Controls", 4), ("Motion", 3), ("Layout", 2), ("All", 9)):
+        page.get_by_role("button", name=category, exact=True).click()
+        expect(page.locator("article:visible")).to_have_count(count)
+
+    def demo(slug):
+        frame = page.locator(f"#{slug} iframe")
+        frame.scroll_into_view_if_needed()
+        return frame.content_frame
+
+    demo("checkbox").locator("label").click()
+    expect(demo("checkbox").locator("input")).to_be_checked()
+    for slug in ("socialdropdown", "collapsible-html"):
+        component = demo(slug)
+        component.locator("summary").press("Enter")
+        expect(component.locator("details[open]")).to_be_visible()
+    for slug in ("shadowbutton", "hoveranimation"):
+        button = demo(slug).locator("button")
+        button.click()
+        expect(button).to_have_attribute("aria-pressed", "true")
+    cards = demo("responsivecards")
+    cards.locator("input").check()
+    assert cards.locator(".cards").evaluate("el => el.offsetHeight > 100")
+    for slug in ("lighthouseanimation", "loadinganimation", "rotatingborder"):
+        component = demo(slug)
+        component.locator(".pause input").check()
+        assert component.locator("main").evaluate("""
+            root => document.getAnimations().length > 0 &&
+                    document.getAnimations().every(a => a.playState === 'paused')
+        """)
+    page.emulate_media(reduced_motion="reduce")
+    expect(demo("lighthouseanimation").locator(".pause")).to_be_hidden()
+    page.locator('a[href="/projects/#webcomponents"]').click()
+    expect(page.locator("#webcomponents")).to_be_in_viewport()
+    assert not errors, errors
+    page.close()
 
 
 if __name__ == "__main__":
@@ -99,6 +219,7 @@ if __name__ == "__main__":
         try:
             browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
             check_site(browser, f"http://127.0.0.1:{server.server_port}")
+            check_interactive(browser, f"http://127.0.0.1:{server.server_port}")
             browser.close()
         finally:
             server.shutdown()

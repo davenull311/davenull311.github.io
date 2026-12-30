@@ -1,5 +1,22 @@
-.cards{
+body { --surface: #fff0e1; }
+label { display: flex; align-items: center; gap: .4rem; min-height: 44px; }
+/* One grid owns all three items. Change its available space to demonstrate
+   intrinsic wrapping without a window resize or device-specific breakpoints. */
+.cards {
+    width: min(100%, 32rem);
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.75rem), 1fr));
+    gap: .4rem;
 }
+main:has(input:checked) .cards { width: 8rem; max-width: 100%; }
+.cards div {
+    display: grid;
+    place-items: center;
+    min-height: 2.5rem;
+    border-radius: .6rem;
+    color: white;
+    font-size: .9rem;
+    background: #245682;
+}
+.cards div:nth-child(2) { background: #20705a; }
+.cards div:nth-child(3) { background: #a54526; }

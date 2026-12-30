@@ -1,0 +1,28 @@
+.intro { margin-block: .85rem 1.65rem; font-size: 1.1rem; }
+#filters[hidden] { display: none; }
+#filters [role="group"] { display: flex; flex-wrap: wrap; gap: .45rem; }
+#filters button { border-radius: 2rem; padding-inline: clamp(.62rem, 2vw, 1.25rem); }
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.4rem;
+    margin-top: 1.5rem;
+}
+/* Make the example a complete document without allowing its styles or keyboard
+   shortcuts to interfere with the adjacent cards. Keep source links aligned. */
+article { display: flex; flex-direction: column; padding: .7rem; }
+article[hidden] { display: none; }
+iframe { width: 100%; height: 15rem; border: none; border-radius: .7rem; }
+article h2 { margin: 1.15rem .6rem .45rem; font-size: 1.35rem; }
+article p { margin: 0 .6rem 1rem; font-size: .97rem; }
+.links {
+    display: flex;
+    gap: 1rem;
+    margin: auto .6rem 0;
+    padding-top: .35rem;
+    border-top: 1px solid var(--line);
+    flex-wrap: wrap;
+    font-size: .9rem;
+}
+.links a { display: inline-flex; align-items: center; min-height: 44px; }
+.links a:first-child { margin-right: auto; color: var(--ink); }

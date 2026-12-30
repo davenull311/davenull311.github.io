@@ -4,7 +4,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from flask import Flask, Response, render_template
+from flask import Blueprint, Flask, Response, render_template
 
 from config import Config
 
@@ -21,6 +21,26 @@ NAVIGATION = (
 # Folder names are part of the public URL. The imported demos also link back
 # to /projects#local-websites, so keep the section id stable across redesigns.
 PROJECTS = [
+    {
+        "id": "puzzle",
+        "title": "Puzzle",
+        "description": "Piece together a photograph or turn your live camera feed into a jigsaw.",
+        "tech_stack": ["JavaScript", "Canvas", "MediaDevices"],
+        "notes": "Each pair of neighbors shares one curved edge. The board remembers placed "
+                 "pieces by position, so rotating a phone keeps the game intact.",
+        "entry": "puzzle.html",
+        "action": "Play Puzzle",
+    },
+    {
+        "id": "webcomponents",
+        "title": "Web Components",
+        "description": "Try nine interactive examples, from an animated checkbox to a lighthouse at dusk.",
+        "tech_stack": ["HTML", "CSS", "JavaScript"],
+        "notes": "Each example runs in its own document so its styles stay independent. "
+                 "Open a demo on its own or follow the links to its HTML and CSS.",
+        "entry": "index.html",
+        "action": "Explore components",
+    },
     {
         "id": "local-websites",
         "title": "Local Business Websites",
@@ -52,6 +72,16 @@ def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
     app.jinja_env.globals.update(navigation=NAVIGATION, year=datetime.now(timezone.utc).year)
+
+    # Mount only the two public demo folders. Frozen-Flask discovers each
+    # blueprint's static files, so preview and export use the same source.
+    legacy = Path(app.root_path).parent / "legacy"
+    for name in ("puzzle", "webcomponents"):
+        app.register_blueprint(Blueprint(
+            name, __name__,
+            static_folder=str(legacy / name),
+            static_url_path=f"/legacy/{name}",
+        ))
 
     @app.get("/")
     def index():
