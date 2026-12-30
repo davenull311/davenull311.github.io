@@ -1,4 +1,4 @@
-@import url("theme.css");
+@import url("theme.css?v=wordmark");
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

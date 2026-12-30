@@ -11,7 +11,7 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='fonts/manrope.woff2') }}">
   {# Apply a saved theme before the first paint. Storage may be disabled. #}
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}?v=wordmark">
   <script defer src="{{ url_for('static', filename='js/scripts.js') }}"></script>
   {% block head %}{% endblock %}
 </head>
@@ -19,7 +19,9 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="masthead">
     <div class="bar wrap">
-      <a class="brand" href="{{ url_for('index') }}" aria-label="/dave/null home"><span>/</span>dave<span>/</span>null</a>
+      <a class="brand" href="{{ url_for('index') }}" aria-label="/dave/null home">
+        <img src="{{ url_for('static', filename='icons/wordmark.svg') }}" width="150" height="30" alt="/dave/null">
+      </a>
       <nav id="navigation" aria-label="Main">
         {% for endpoint, title in navigation %}
           <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint or (endpoint == "projects" and request.endpoint == "infrastructure") %} aria-current="page"{% endif %}>{{ title }}</a>

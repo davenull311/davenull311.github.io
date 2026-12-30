@@ -55,6 +55,7 @@ Set `CHROMIUM_PATH` to an existing Chromium executable to skip the browser insta
 | Name, title, contact links and profiles | [config.py](config.py) supplies public values for the templates and contact download. Keep the formatted phone label and dialable number in sync. The structured surname and given name are in the vCard route. |
 | Work history | Edit [experience.html](app/templates/experience.html) once to update About and the web résumé. The downloadable PDF is maintained separately. |
 | Projects | [projects.py](app/projects.py) defines the display order, links, categories and technology badges. |
+| Header logo | [wordmark.svg](app/static/icons/wordmark.svg) contains Manrope ExtraBold outlines and blue slashes as one image. Keep its 5∶1 aspect ratio and match its two palettes to [theme.css](app/static/css/theme.css). See the [light](docs/header-light.png) and [dark](docs/header-dark.png) previews. |
 | Portrait | [app/static/images](app/static/images) retains the original JPG. The card uses a square 512 px WebP derivative. Replace both when updating the portrait. |
 | Navigation and routes | [app/__init__.py](app/__init__.py) contains the application factory and navigation order. Match each endpoint to its directory name. |
 | Page copy and shared elements | [app/templates](app/templates) contains the base layout, interior page layout, shared macros and six pages. The home page uses a separate card inside the same navigation and footer. |

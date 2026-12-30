@@ -1,4 +1,4 @@
-@import url("theme.css");
+@import url("theme.css?v=wordmark");
 
 /* Shared frame for the two standalone projects. Keep rules for the embedded
    examples in their own documents so the portfolio cannot style their controls. */
