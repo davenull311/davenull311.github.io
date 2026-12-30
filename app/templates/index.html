@@ -1,45 +1,31 @@
 {% extends "base.html" %}
-{% block title %}Home{% endblock %}
-{% block head %}
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-{% endblock %}
+{% from 'ui.html' import icon, profiles, save_contact %}
 {% block content %}
-    <div class="card-container">
-        <div class="profile-section">
-            <div class="profile-pic">
-                <img src="{{ url_for('static', filename='images/profile.jpg') }}" alt="Profile Picture" />
-            </div>
-            <div class="contact-info">
-                <div class="contact-tile"><img src="{{ url_for('static', filename='icons/phone.png') }}" alt="Phone">TEXT ME</div>
-                <div class="contact-tile"><img src="{{ url_for('static', filename='icons/email.png') }}" alt="Email">Dave@DaveNull311.com</div>
-                <div class="contact-tile"><img src="{{ url_for('static', filename='icons/location.png') }}" alt="Location">Knoxville, TN, USA</div>
-            </div>
-        </div>
-
-        <div class="info-section">
-            <div class="name">
-                <div class="first-name">DAVE</div>
-                <div class="last-name">NULL</div>
-            </div>
-            <div class="title">Software Engineer</div>
-            <div class="description">
-                <p>
-                    Accomplished Cloud Engineer with 5+ years of experience leading end-to-end cloud migrations, automation initiatives, 
-                    and customer onboarding for high-profile government and defense projects. Expert in Azure and proficient in AWS, with 
-                    a proven track record of architecting secure, scalable, and cost-efficient PaaS solutions.  Brings a strong customer-centric 
-                    approach, technical advisory skills, and a background in military leadership to drive operational success in demanding 
-                    environments.
-                </p>
-            </div>
-            <div class="social-icons">
-                <!-- Replace these with your own icons/links -->
-                <div class="social-tile"><a href="https://www.linkedin.com/in/davenull/"><img src="{{ url_for('static', filename='icons/linkedin.png') }}" alt="LinkedIn" /></a></div>
-                <div class="social-tile"><a href="https://github.com/davenull311"><img src="{{ url_for('static', filename='icons/github.png') }}" alt="GitHub"></a></div>
-                <div class="social-tile"><a href="https://x.com/davenull311"><img src="{{ url_for('static', filename='icons/x-twitter.png') }}" alt="Twitter" /></a></div>
-                <div class="social-tile"><a href="https://dev.to/davenull311"><img src="{{ url_for('static', filename='icons/devto.png') }}" alt="Dev" /></a></div>
-                <div class="social-tile"><a href="https://stackoverflow.com/users/9586535/dave"><img src="{{ url_for('static', filename='icons/stack-overflow.png') }}" alt="Stack Overflow"></a></div>
-                <div class="social-tile"><a href="https://www.figma.com/@davenull"><img src="{{ url_for('static', filename='icons/figma.png') }}" alt="Figma"></a></div>
-            </div>
-        </div>
+  {# Each region belongs to the same card. On small screens the photo, name
+     and links reflow independently, with the contact strip below the intro. #}
+  <article class="panel card">
+    <div class="profile">
+      <div class="portrait">
+        <img src="{{ url_for('static', filename='images/profile.webp') }}"
+             alt="Dave Null" fetchpriority="high" width="210" height="210">
+      </div>
+      <div class="coordinates">
+        <span>{{ icon('pin') }} {{ config.LOCATION }}</span>
+        <a href="mailto:{{ config.EMAIL }}">{{ icon('mail') }} {{ config.EMAIL }}</a>
+        <a href="sms:{{ config.PHONE }}">{{ icon('text') }} Text me</a>
+      </div>
     </div>
+    <div class="identity">
+      <h1>Dave <span>Null</span></h1>
+      <p class="role">{{ config.ROLE }}</p>
+    </div>
+    <div class="intro">
+      <p>I build cloud infrastructure and write software that helps teams run it. My work spans Linux systems, Python automation and distributed applications.</p>
+      <div class="actions">
+        <a class="button primary" href="{{ url_for('projects') }}">View projects {{ icon('arrow') }}</a>
+        <a class="button" href="{{ url_for('contact') }}">{{ icon('mail') }} Contact me</a>
+      </div>
+    </div>
+    <div class="social">{{ profiles() }}{{ save_contact() }}</div>
+  </article>
 {% endblock %}

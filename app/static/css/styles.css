@@ -1,293 +1,344 @@
+/* Local variable font. All weights share one request, with system fallbacks. */
+@font-face {
+  font-family: Manrope;
+  src: url("../fonts/manrope.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* Theme colors describe their role so every page, including the terminal,
+   can use the same accent and focus treatment. */
+:root {
+  color-scheme: light;
+  --canvas: #f4f7fc;
+  --surface: #fff;
+  --ink: #142542;
+  --body: #465873;
+  --muted: #536681;
+  --line: #dce4ef;
+  --accent: #235ad2;
+  --solid: #235ad2;
+  --tint: #edf4ff;
+  --sky: #edf5ff;
+  --shadow: 0 24px 64px -26px #203f7530, 0 3px 9px #223e6409;
+  --pad: clamp(1.3rem, 4.5vw, 3.75rem);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0c1423;
+  --surface: #152239;
+  --ink: #f4f8ff;
+  --body: #cad6e9;
+  --muted: #adc0db;
+  --line: #354761;
+  --accent: #92b7ff;
+  --tint: #233654;
+  --sky: #1b3050;
+  --shadow: 0 24px 64px -24px #0007;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
-    margin: 0;
-    font-family: Arial, sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+  color: var(--body);
+  font: 500 1rem/1.65 Manrope, system-ui, sans-serif;
+  overflow-wrap: anywhere;
 }
+h1, h2, h3, strong { color: var(--ink); line-height: 1.18; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); letter-spacing: -.05em; font-weight: 800; }
+h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); letter-spacing: -.035em; }
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--accent); }
+button, input { font: inherit; color: inherit; }
+button, summary { cursor: pointer; }
+button { padding: 0; background: none; border: none; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+img { display: block; max-width: 100%; }
+.icon { width: 1.25rem; height: 1.25rem; flex: none; }
+.skip { position: absolute; top: -10rem; padding: .75rem; background: var(--surface); z-index: 1; }
+.skip:focus { top: 1rem; left: 1rem; }
 
-.navbar {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    background: #333;
-    padding: 1rem;
+/* A flexible middle row centers the business card but lets longer pages
+   scroll naturally. Nothing is fixed over the last line of content. */
+.wrap { width: min(90%, 70rem); margin-inline: auto; }
+.masthead { background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar {
+  min-height: 5.25rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
 }
-
-.navbar a {
-    color: white;
-    text-decoration: none;
-    margin: 0 1rem;
+.brand { display: grid; align-items: center; min-height: 44px; justify-self: start; }
+nav, .controls, .profiles, .actions, .social, footer { display: flex; align-items: center; }
+nav { gap: clamp(1rem, 3vw, 2.5rem); }
+nav a {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  font-size: .94rem;
+  font-weight: 700;
+  position: relative;
 }
-
-.navbar a:hover {
-    text-size-adjust: 1.3rem;
+nav [aria-current] { color: var(--accent); }
+nav [aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: currentColor;
+  border-radius: 3px;
 }
-
-.navbar a.active {
-    color: #ffd700;
-    font-weight: bold;
+.controls { justify-self: end; gap: .5rem; }
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink);
 }
-
+.controls button:hover { background: var(--tint); }
+[aria-pressed="false"] .icon-sun, [aria-pressed="true"] .icon-moon,
+[aria-expanded="false"] .icon-close, [aria-expanded="true"] .icon-menu { display: none; }
+main { flex: 1; display: grid; align-items: center; padding-block: clamp(2rem, 6vh, 5rem); }
 footer {
-    background: #333;
-    color: white;
-    text-align: center;
-    font-size: 75%;
-    padding: 0.5rem;
-    position: fixed;
-    bottom: 0;
-    width: 100%;
-    height: 2rem;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  font-size: .86rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding-block: 1rem;
 }
+footer a, .save, .coordinates > *, .button {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+}
+footer .icon { width: 1.1rem; }
 
-.card-container {
-    /* Lock the aspect ratio (3.5 / 2) */
-    aspect-ratio: 3.5 / 2;
-    
-    /* Center the card on the screen */
-    margin: auto;
-    padding-top: 1rem;
+/* Shared sheet and controls. The photograph and landscape are decorative
+   companions to the contact links, never backgrounds behind long copy. */
+.panel {
+  width: min(100%, 62rem);
+  min-width: 0;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+}
+.card {
+  display: grid;
+  grid-template-columns: 34% minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  column-gap: var(--pad);
+  padding-right: var(--pad);
+  overflow: hidden;
+}
+.profile {
+  grid-row: 1 / 4;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6rem;
+  padding: 3.25rem 1rem 9.25rem;
+  background: var(--sky);
+}
+/* Fade the illustrated sky into the theme while keeping the ridges crisp. */
+.profile::before, .portrait::before, .page-heading::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 16rem;
+  background: url("../images/smokies.webp") center bottom / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent 43%, black 60%);
+  z-index: -1;
+}
+.portrait::before { display: none; }
+.portrait img {
+  width: clamp(10rem, 17vw, 13rem);
+  height: auto;
+  border: 6px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 5px 18px #233d6826;
+}
+.coordinates { display: grid; color: var(--ink); font-size: .94rem; font-weight: 650; }
+.coordinates > * { gap: .8rem; }
+.coordinates .icon { color: var(--accent); }
+.identity { padding-top: var(--pad); }
+.identity h1 {
+  font-size: clamp(3.25rem, 6.4vw, 4.9rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: -.042em;
+  word-spacing: .045em;
+}
+.identity span { color: var(--accent); }
+.role { font-weight: 600; font-size: clamp(1.25rem, 2.3vw, 1.65rem); letter-spacing: -.025em; margin-top: .4rem; }
+.intro { padding-block: 1.5rem 2.25rem; align-self: center; }
+.intro p { font-size: 1.07rem; line-height: 1.75; max-width: 48ch; }
+.actions { flex-wrap: wrap; gap: .85rem; margin-top: 1.85rem; }
+.button {
+  justify-content: center;
+  min-height: 3.15rem;
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+  padding: .65rem 1.25rem;
+  color: var(--ink);
+  font-weight: 750;
+  font-size: .96rem;
+}
+.button:hover { background: var(--tint); border-color: var(--accent); }
+.primary { background: var(--solid); border-color: var(--solid); color: white; }
+.primary:hover { background: #1745af; color: white; border-color: #1745af; }
+.social {
+  gap: .5rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 1.45rem 0 2.25rem;
+}
+.profiles { flex-wrap: wrap; margin-inline: -.55rem; }
+.profiles a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.profiles a:hover { background: var(--tint); }
+.profiles img { object-fit: contain; opacity: .82; }
+[data-theme="dark"] :is(.brand, .profiles) img { filter: brightness(0) invert(1); }
+[data-theme="dark"] .profile::before, [data-theme="dark"] .page-heading::after { opacity: .65; }
+.save { color: var(--accent); font-size: .9rem; font-weight: 750; }
+.save:hover, footer a:hover, .coordinates a:hover { text-decoration: underline; }
 
-    /* Let the width expand up to a max, and keep a min size */
-    width: 80vw;
-    max-width: 1600px;
-    min-width: 600px;
-  
-    /* Basic styling */
-    border: 2px solid #ccc;
-    border-radius: 10px;
-    box-sizing: border-box;
-    background-color: #fff;
-    display: flex;
-    flex-direction: row;
-    padding: 1rem;
-    font-family: sans-serif;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-
-
-  }
-  
-  /* Left side: profile pic & contact info */
-  .profile-section {
-    width: 35%; 
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    padding-right: 1rem;
-    box-sizing: border-box;
-  }
-  
-  .profile-pic {
-    border: dotted 1px #fd0404; /* DELETE AFTER STYLING */
-    width: 100%;
-    height: 50%;
-    text-align: center;
-    margin-bottom: 1rem;
-  }
-
-  /* Profile picture styling */
-  .profile-pic img {
-    width: 80%;
-    margin-left: auto;
-    margin-right: auto;
-    vertical-align: middle;
-    border-radius: 50%;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); 
-  }
-  
-  /* Contact info below the profile pic */
-  .contact-info {
-    border: dotted 1px #fd0404; /* DELETE AFTER STYLING */
-    width: 100%;
-    height: 50%;
-    font-size: 1rem;
-    line-height: 1.4;
-    justify-content: center;
-  }
-
-  .contact-info img {
-    height: 2rem;
-    margin-right: 0.5rem;
-  }
-
-  .contact-tile {
-    border: dotted 1px #fd0404; /* DELETE AFTER STYLING */
-    display: flex;
-    align-items: center;
-    vertical-align: middle;
-    margin: 0.5rem 0;
-  }
-  
-  /* Right side: name, headline, description */
-  .info-section {
-    width: 65%; 
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    text-align: left;
-  }
-  
-  /* Name */
-  .name {
-    justify-content: center;
-    font-size: 3rem;
-    margin: 0 0 0.5rem;
-    display: flex;
-    flex-direction: row;
-  }
-
-  .first-name {
-    color: #D2D5D8;
-  }
-  
-  .last-name {
-    color: #575757;
-    text-decoration: bold;
-  }
-
-  .title {
-    justify-content: center;
-    display: flex;
-    flex-direction: row;
-    text-align: center;
-    font-size: 1.5rem;
-    margin: 0 0 0.5rem;
-    color: #575757;
-  }
-
-  /* Description */
-  .description {
-    font-size: 1rem;
-    margin: 1rem 2rem;
-    line-height: 1.5;
-  }
-  
-  /* Social Icon bar */
-  .social-icons {
-    width: 80%;
-    justify-content: center;
-    display: flex;
-    flex-direction: row;
-    gap: auto;
-    margin: 1rem;
-  }
-
-    .social-icons img {
-        height: 3rem;
-    }
-
-    .social-icons img:hover {
-        height: 3.3rem;
-    }
-
-    .social-tile {
-        padding: 2rem;
-    }
-
-.projects-grid {
+/* Put the photo above the name when two columns would squeeze the links.
+   Keep navigation in normal flow, including at large browser zoom levels. */
+@media (max-width: 55rem) {
+  .card { grid-template-columns: 37% minmax(0, 1fr); column-gap: 1.6rem; padding-right: 1.6rem; }
+  .social { padding-block: 1rem 1.5rem; }
+  .button { padding-inline: .9rem; }
+  .coordinates { font-size: .875rem; }
+}
+@media (max-width: 44rem) {
+  .wrap { width: min(92%, 34rem); }
+  .bar { grid-template-columns: 1fr auto; min-height: 4.25rem; }
+  .brand img { width: 46px; }
+  nav { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; padding-block: .3rem .9rem; }
+  nav [aria-current]::after { inset-inline: 28%; }
+  main { padding-block: 1.25rem; }
+  .panel { border-radius: 1.15rem; }
+  .card { display: flex; flex-direction: column; padding: 0; text-align: center; }
+  .profile { display: contents; }
+  .profile::before { display: none; }
+  .portrait {
+    position: relative;
+    isolation: isolate;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 1rem;
-    padding: 2rem;
+    justify-items: center;
+    background: var(--sky);
+    padding-top: 1.35rem;
+    margin-bottom: 3rem;
+  }
+  .portrait::before { display: block; height: 100%; background-size: 100% 155%; mask-image: linear-gradient(transparent, black 32%); }
+  .portrait img { width: 8.5rem; margin-bottom: -2.5rem; border-width: 5px; }
+  .identity { padding-top: .8rem; }
+  .identity h1 { font-size: clamp(2.5rem, 11.5vw, 3.4rem); }
+  .role { font-size: 1.14rem; margin-top: .15rem; }
+  .intro { padding: 1rem var(--pad) 1.3rem; }
+  .intro p { font-size: .97rem; line-height: 1.6; }
+  .actions { justify-content: center; margin-top: 1.25rem; gap: .6rem; }
+  .button { font-size: .875rem; padding-inline: .75rem; gap: .4rem; min-height: 46px; }
+  .coordinates { order: 1; justify-content: center; border-top: 1px solid var(--line); padding-top: .75rem; }
+  .social { order: 2; margin: .75rem var(--pad) 0; flex-direction: column; padding-block: .8rem; gap: .2rem; }
+  .profiles { justify-content: center; }
+  footer { font-size: .78rem; padding-block: .55rem; }
+}
+@media (max-width: 23rem) {
+  .button { width: 100%; }
+  .profiles { margin: 0; max-width: 10rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  a, button { transition: background-color .16s ease, color .16s ease, border-color .16s ease; }
 }
 
-.project-tile {
-    border: 1px solid #ccc;
-    padding: 1rem;
-    cursor: pointer;
+/* Interior pages repeat the landscape along the right edge of the heading.
+   Clip the illustration only, leaving the body free to show focus rings. */
+.page-heading {
+  position: relative;
+  isolation: isolate;
+  background: var(--sky);
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  overflow: hidden;
+  padding: clamp(1.6rem, 3vw, 2.5rem) var(--pad);
+}
+.page-heading::after {
+  width: 66%;
+  height: 100%;
+  left: auto;
+  background-size: 100% 155%;
+  mask-image: linear-gradient(to right, transparent, black 65%);
+}
+.page-body { padding: var(--pad); }
+.page-body p { max-width: 70ch; margin-top: .85rem; }
+.prose { margin-inline: auto; max-width: 68ch; }
+.prose p { line-height: 1.85; }
+.page-body .social { padding-bottom: 0; }
+.contact-list { margin: 1.5rem 0; }
+.contact-list > div {
+  display: grid;
+  grid-template-columns: minmax(9rem, 25%) 1fr;
+  align-items: center;
+  padding-block: .5rem;
+  border-top: 1px solid var(--line);
+}
+dt { font-weight: 700; color: var(--ink); }
+dd { margin: 0; display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
+dd a { display: inline-flex; align-items: center; gap: .5rem; color: var(--accent); min-height: 44px; }
+dd a:hover { text-decoration: underline; }
+.resume { width: 100%; height: 78vh; margin-top: 2rem; border: 1px solid var(--line); }
+
+/* Keep responsive cards useful even with a single project or long names. */
+.project { scroll-margin-top: 2rem; }
+.project + .project { margin-top: 3rem; }
+.stack { display: flex; flex-wrap: wrap; gap: .6rem; list-style: none; padding: 0; margin: 1.25rem 0; }
+.stack li { background: var(--tint); color: var(--accent); font-size: .84rem; font-weight: 700; border-radius: .45rem; padding: .25rem .65rem; }
+.demo-list, .catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.5rem 1.25rem;
+  margin-top: 2rem;
+}
+.demo-list a { border-radius: .8rem; }
+.demo-list img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: inherit; }
+.demo-list strong { display: flex; align-items: center; justify-content: space-between; margin: .8rem 0 .2rem; font-size: 1.1rem; }
+.demo-list span { color: var(--muted); font-size: .92rem; }
+.demo-list .icon, .demo-list a:hover strong { color: var(--accent); }
+.demo-list a:hover img { border-color: var(--accent); }
+.project details { margin-top: 2rem; }
+details { border-top: 1px solid var(--line); }
+summary { padding-block: 1rem; font-weight: 700; color: var(--accent); }
+details p { padding-bottom: .75rem; }
+.catalog { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); align-items: start; gap: 0 2rem; }
+.catalog summary span { float: right; color: var(--muted); font-size: .88rem; }
+.catalog p { margin: 0; font-size: .95rem; }
+@media (max-width: 44rem) {
+  .page-heading::after { width: 48%; }
+  .page-body .social { margin-inline: 0; }
+  .contact-list > div { grid-template-columns: 1fr; }
+  .resume { display: none; }
 }
 
-.tech-stack span {
-    background: #eee;
-    padding: 0.2rem 0.5rem;
-    margin: 0.2rem;
-    display: inline-block;
+/* Maintain a clear area above the mountain range for the final contact link. */
+[data-theme="dark"] .profile::before {
+  mask-image: linear-gradient(transparent 44%, black 65%);
 }
-
-.hidden {
-    display: none;
-}
-
-.resume-container {
-    padding: 2rem;
-}
-
-.content-container {
-    max-width: 800px;
-    margin: 2rem auto;
-    padding: 0 1rem;
-}
-
-.contact-list {
-    list-style: none;
-    padding: 0;
-}
-
-.contact-list li {
-    margin: 1rem 0;
-}
-
-.skills-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 2rem;
-    margin: 2rem 0;
-}
-
-.skill-category {
-    padding: 1rem;
-}
-
-.skill-category ul {
-    list-style: none;
-    padding: 0;
-}
-
-.skill-category li {
-    margin: 0.5rem 0;
-}
-
-@media (max-width: 768px) {
-    .navbar {
-        display: flex;
-        flex-direction: column;
-        text-align: center;
-    }
-    
-    .navbar a {
-        margin: 0.5rem 0;
-    }
-
-    .skills-grid {
-        grid-template-columns: 1fr;
-    }
-}
-/* The showcase spans the grid, while ordinary projects retain their usual tiles. */
-.projects-grid:has(#local-websites) {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-    padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 4rem) 5rem;
-}
-#local-websites {
-    grid-column: 1 / -1;
-    max-width: 1280px;
-    margin: 0 auto;
-    border: 0;
-    padding: 0;
-    cursor: auto;
-    line-height: 1.5;
-}
-#local-websites h2 { font-size: clamp(1.75rem, 4vw, 3rem); margin: 0; line-height: 1.1; }
-#local-websites p, #local-websites .notes { max-width: 76ch; }
-#local-websites .demo-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 315px), 1fr));
-    gap: 2rem 1.5rem;
-    margin: 1.75rem 0;
-}
-.demo-list a { display: block; color: #222; text-decoration: none; }
-.demo-list a:hover strong { text-decoration: underline; }
-.demo-list a:focus-visible { outline: 3px solid #1654ad; outline-offset: 4px; }
-.demo-list img { display: block; width: 100%; height: auto; border-radius: 8px; }
-.demo-list strong { display: flex; justify-content: space-between; margin-top: .6rem; font-size: 1.25rem; }
-.demo-list a > span { color: #525252; }
-#local-websites .expand-btn { min-height: 44px; padding: .6rem 1.25rem; background: #333; color: white; border: 0; border-radius: 5px; cursor: pointer; }
-#local-websites .notes { margin-bottom: 1rem; }
