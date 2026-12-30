@@ -30,16 +30,8 @@ if __name__ == '__main__':
     if os.path.exists(app.config['FREEZER_DESTINATION']):
         shutil.rmtree(app.config['FREEZER_DESTINATION'])
     
-    @freezer.register_generator
-    def url_generator():
-        # Make sure each route gets frozen with proper structure
-        yield {'endpoint': 'index'}
-        yield {'endpoint': 'about'}
-        yield {'endpoint': 'skills'}
-        yield {'endpoint': 'projects'}
-        yield {'endpoint': 'resume'}
-        yield {'endpoint': 'contact'}
-    
+    # Frozen-Flask already discovers static files and routes with no arguments.
+    # A generator yielding {"endpoint": ...} passes that argument twice.
     freezer.freeze()
     
     # Debug: List generated files
