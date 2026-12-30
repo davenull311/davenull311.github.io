@@ -9,20 +9,27 @@
   {# Render every project before adding filters. Links and notes still work
      offline with scripting disabled on a locally served copy. #}
   <form id="filters" aria-label="Filter projects" hidden>
-    <label>Category
-      <select name="category">
-        <option value="">All categories</option>
-        {% for category in categories %}<option>{{ category }}</option>{% endfor %}
-      </select>
-    </label>
-    <label>Technology
-      <select name="tech">
-        <option value="">All technologies</option>
-        {% for tech in technologies %}<option>{{ tech }}</option>{% endfor %}
-      </select>
-    </label>
-    <button type="reset">Clear filters</button>
-    <output aria-live="polite"></output>
+    {# The select owns the whole hit area. The surrounding icons are decorative
+       so the browser keeps its built-in picker and keyboard interaction. #}
+    {% for key, label, symbol, default, choices in [
+      ('category', 'Category', 'grid', 'All categories', categories),
+      ('tech', 'Technology', 'code', 'All technologies', technologies)
+    ] %}
+      <label for="filter-{{ key }}">{{ label }}
+        <span class="filter-field">
+          {{ icon(symbol) }}
+          <select id="filter-{{ key }}" name="{{ key }}">
+            <option value="">{{ default }}</option>
+            {% for choice in choices %}<option>{{ choice }}</option>{% endfor %}
+          </select>
+          {{ icon('chevron') }}
+        </span>
+      </label>
+    {% endfor %}
+    <div class="filter-status">
+      <output for="filter-category filter-tech" aria-live="polite"></output>
+      <button type="reset">{{ icon('reset') }} Clear filters</button>
+    </div>
   </form>
   <p id="no-results" hidden>No projects match both filters. Change a selection or clear the filters to see all projects.</p>
   <div class="project-grid">

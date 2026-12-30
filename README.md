@@ -70,7 +70,7 @@ The project pages share [theme.css](app/static/css/theme.css) and [theme.js](app
 
 ## Explore the catalog
 
-[Projects preview](docs/projects.webp) · [Architecture preview](docs/architecture.webp)
+[Projects preview](docs/projects.webp) · [Dark filters](docs/filters-dark.png) · [Mobile filters](docs/filters-mobile.png) · [Architecture preview](docs/architecture.webp)
 
 The default order follows [PROJECTS](app/projects.py), with **Local Business Websites** first. The catalog links directly to the public repositories for [GenAI RAG](https://github.com/davenull311/GenAI_RAG), [Image Recognition](https://github.com/davenull311/image-recognition-app) and [SeaPort](https://github.com/davenull311/SeaPort). Each repository explains how to run the software locally. The portfolio itself runs only static browser demos.
 
