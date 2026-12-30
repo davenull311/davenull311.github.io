@@ -1,69 +1,164 @@
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Dave Null - Software Engineer specializing in Java, Python, and concurrent programming">
-    <title>Dave Null - Home</title>
-    <link rel="stylesheet" href="static/css/styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dave Null, software engineer in Knoxville, Tennessee. Explore my projects, technical skills and résumé.">
+  <title>Dave Null · Software Engineer</title>
+  <link rel="canonical" href="https://davenull311.github.io/">
+  <link rel="icon" type="image/svg+xml" href="/static/icons/monogram.svg">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/static/fonts/manrope.woff2">
+  
+  <script>
+    try {
+      const theme = localStorage.getItem('portfolio-theme');
+      if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+    } catch { /* Use the default palette. */ }
+  </script>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script defer src="/static/js/scripts.js"></script>
+  
 </head>
 <body>
-    <nav class="navbar">
-        <div class="nav-tile"><a href="/" class="active">Home</a></div>
-        <div class="nav-tile"><a href="/about" >About</a></div>
-        <div class="nav-tile"><a href="/skills" >Skills</a></div>
-        <div class="nav-tile"><a href="/projects" >Projects</a></div>
-        <div class="nav-tile"><a href="/resume" >Resume</a></div>
-        <div class="nav-tile"><a href="/contact" >Contact</a></div>
-    </nav>
-
-    <main>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="bar wrap">
+      <a class="brand" href="/" aria-label="Dave Null home">
+        <img src="/static/icons/monogram.svg" width="54" height="38" alt="">
+      </a>
+      <nav id="navigation" aria-label="Main">
         
-    <div class="card-container">
-        <div class="profile-section">
-            <div class="profile-pic">
-                <img src="static/images/profile.jpg" alt="Profile Picture" />
-            </div>
-            <div class="contact-info">
-                <div class="contact-tile"><img src="static/icons/phone.png" alt="Phone">TEXT ME</div>
-                <div class="contact-tile"><img src="static/icons/email.png" alt="Email">Dave@DaveNull311.com</div>
-                <div class="contact-tile"><img src="static/icons/location.png" alt="Location">Knoxville, TN, USA</div>
-            </div>
-        </div>
-
-        <div class="info-section">
-            <div class="name">
-                <div class="first-name">DAVE</div>
-                <div class="last-name">NULL</div>
-            </div>
-            <div class="title">Software Engineer</div>
-            <div class="description">
-                <p>
-                    Accomplished Cloud Engineer with 5+ years of experience leading end-to-end cloud migrations, automation initiatives, 
-                    and customer onboarding for high-profile government and defense projects. Expert in Azure and proficient in AWS, with 
-                    a proven track record of architecting secure, scalable, and cost-efficient PaaS solutions.  Brings a strong customer-centric 
-                    approach, technical advisory skills, and a background in military leadership to drive operational success in demanding 
-                    environments.
-                </p>
-            </div>
-            <div class="social-icons">
-                <!-- Replace these with your own icons/links -->
-                <div class="social-tile"><a href="https://www.linkedin.com/in/davenull/"><img src="static/icons/linkedin.png" alt="LinkedIn" /></a></div>
-                <div class="social-tile"><a href="https://github.com/davenull311"><img src="static/icons/github.png" alt="GitHub"></a></div>
-                <div class="social-tile"><a href="https://x.com/davenull311"><img src="static/icons/x-twitter.png" alt="Twitter" /></a></div>
-                <div class="social-tile"><a href="https://dev.to/davenull311"><img src="static/icons/devto.png" alt="Dev" /></a></div>
-                <div class="social-tile"><a href="https://stackoverflow.com/users/9586535/dave"><img src="static/icons/stack-overflow.png" alt="Stack Overflow"></a></div>
-                <div class="social-tile"><a href="https://www.figma.com/@davenull"><img src="static/icons/figma.png" alt="Figma"></a></div>
-            </div>
-        </div>
+          <a href="/" aria-current="page">Home</a>
+        
+          <a href="/about/">About</a>
+        
+          <a href="/skills/">Skills</a>
+        
+          <a href="/projects/">Projects</a>
+        
+          <a href="/resume/">Resume</a>
+        
+          <a href="/contact/">Contact</a>
+        
+      </nav>
+      
+      <div class="controls">
+        <button id="theme" hidden aria-label="Dark mode" aria-pressed="false">
+          
+  <svg class="icon icon-moon" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+  <svg class="icon icon-sun" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z"/></svg>
+        </button>
+        <button id="menu" hidden aria-controls="navigation" aria-expanded="false" aria-label="Menu">
+          
+  <svg class="icon icon-menu" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+  <svg class="icon icon-close" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg>
+        </button>
+      </div>
     </div>
+  </header>
 
-    </main>
+  <main class="wrap" id="main" tabindex="-1">
+    
+  
+  <article class="panel card">
+    <div class="profile">
+      <div class="portrait">
+        <img src="/static/images/profile.webp"
+             alt="Dave Null" fetchpriority="high" width="210" height="210">
+      </div>
+      <div class="coordinates">
+        <span>
+  <svg class="icon icon-pin" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg> Knoxville, TN</span>
+        <a href="mailto:Dave@DaveNull311.com">
+  <svg class="icon icon-mail" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg> Dave@DaveNull311.com</a>
+        <a href="sms:+17175126904">
+  <svg class="icon icon-text" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M21 11a9 8 0 0 1-9 8 10 10 0 0 1-4-.8L3 21l1.4-5.6A9 8 0 1 1 21 11ZM8 11h.1m4 0h.1m4 0h.1"/></svg> Text me</a>
+      </div>
+    </div>
+    <div class="identity">
+      <h1>Dave <span>Null</span></h1>
+      <p class="role">Software Engineer</p>
+    </div>
+    <div class="intro">
+      <p>I build cloud infrastructure and write software that helps teams run it. My work spans Linux systems, Python automation and distributed applications.</p>
+      <div class="actions">
+        <a class="button primary" href="/projects/">View projects 
+  <svg class="icon icon-arrow" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        <a class="button" href="/contact/">
+  <svg class="icon icon-mail" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg> Contact me</a>
+      </div>
+    </div>
+    <div class="social">
+  <div class="profiles">
+    
+      <a href="https://github.com/davenull311" title="GitHub">
+        <img src="/static/icons/github.png"
+             alt="GitHub" width="23" height="23">
+      </a>
+    
+      <a href="https://www.linkedin.com/in/davenull/" title="LinkedIn">
+        <img src="/static/icons/linkedin.png"
+             alt="LinkedIn" width="23" height="23">
+      </a>
+    
+      <a href="https://x.com/davenull311" title="X">
+        <img src="/static/icons/x-twitter.png"
+             alt="X" width="23" height="23">
+      </a>
+    
+      <a href="https://dev.to/davenull311" title="DEV Community">
+        <img src="/static/icons/devto.png"
+             alt="DEV Community" width="23" height="23">
+      </a>
+    
+      <a href="https://stackoverflow.com/users/9586535/dave" title="Stack Overflow">
+        <img src="/static/icons/stack-overflow.png"
+             alt="Stack Overflow" width="23" height="23">
+      </a>
+    
+      <a href="https://www.figma.com/@davenull" title="Figma">
+        <img src="/static/icons/figma.png"
+             alt="Figma" width="23" height="23">
+      </a>
+    
+  </div>
 
-    <footer>
-        <p>&copy; 2025 Dave Null. Last updated: February 24, 2025</p>
-    </footer>
+  <a class="save" href="/contact/dave-null.vcf" download="Dave-Null.vcf">
+    
+  <svg class="icon icon-save" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M12.5 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM19 8v6m-3-3h6"/></svg> Save contact
+  </a>
+</div>
+  </article>
 
-    <script src="static/js/scripts.js"></script>
+  </main>
+
+  <footer class="wrap">
+    <span>© 2026 Dave Null</span>
+    <a href="https://github.com/davenull311/davenull311.github.io">
+  <svg class="icon icon-code" aria-hidden="true" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg> View source</a>
+  </footer>
 </body>
 </html>
