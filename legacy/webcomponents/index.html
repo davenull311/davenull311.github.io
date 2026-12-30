@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Web Components · Dave Null</title>
+    <meta name="description" content="Try nine small HTML and CSS interfaces and explore their source on GitHub.">
+    <script src="../../static/js/theme.js"></script>
+    <link rel="stylesheet" href="../../static/css/lab.css">
+    <link rel="stylesheet" href="gallery.css">
+    <script src="gallery.js" defer></script>
+</head>
+<body>
+    <header>
+        <nav aria-label="Portfolio">
+            <a class="brand" href="/"><img src="../../static/icons/monogram.svg" width="54" height="38" alt=""> Dave Null</a>
+            <a href="/projects/#webcomponents">← Projects</a>
+        </nav>
+    </header>
+    <main>
+        <h1>Web Components</h1>
+        <p class="intro">Try each example here, then open its HTML or CSS on GitHub.</p>
+        <!-- Only reveal the filters once JavaScript has wired them up. The
+             examples, standalone views and source links also work without it. -->
+        <div class="row" id="filters" hidden>
+            <div role="group" aria-label="Filter examples">
+                <button aria-pressed="true">All</button>
+                <button aria-pressed="false">Controls</button>
+                <button aria-pressed="false">Motion</button>
+                <button aria-pressed="false">Layout</button>
+            </div>
+            <p role="status"></p>
+        </div>
+        <div class="gallery">
+            <article class="panel" data-category="Motion" id="lighthouseanimation">
+                <iframe title="Lighthouse demo" src="lighthouseanimation/lighthouseanimation.html"></iframe>
+                <h2>Lighthouse</h2>
+                <p>Watch the beam sweep over two layers of waves. Pause to inspect the scene.</p>
+                <div class="links">
+                    <a href="lighthouseanimation/lighthouseanimation.html" aria-label="Open Lighthouse demo">Open demo →</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/lighthouseanimation/lighthouseanimation.html" aria-label="Lighthouse HTML on GitHub">HTML</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/lighthouseanimation/lighthouseanimation.css" aria-label="Lighthouse CSS on GitHub">CSS</a>
+                </div>
+            </article>
+            <article class="panel" data-category="Controls" id="checkbox">
+                <iframe title="Animated checkbox demo" src="checkbox/checkbox.html"></iframe>
+                <h2>Animated checkbox</h2>
+                <p>Select the label or press Space to turn the square into a check mark.</p>
+                <div class="links">
+                    <a href="checkbox/checkbox.html" aria-label="Open Animated checkbox demo">Open demo →</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/checkbox/checkbox.html" aria-label="Animated checkbox HTML on GitHub">HTML</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/checkbox/checkbox.css" aria-label="Animated checkbox CSS on GitHub">CSS</a>
+                </div>
+            </article>
+            <article class="panel" data-category="Layout" id="responsivecards">
+                <iframe title="Responsive cards demo" src="responsivecards/responsivecards.html"></iframe>
+                <h2>Responsive cards</h2>
+                <p>Switch to a narrow frame to see the same three cards stack.</p>
+                <div class="links">
+                    <a href="responsivecards/responsivecards.html" aria-label="Open Responsive cards demo">Open demo →</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/responsivecards/responsivecards.html" aria-label="Responsive cards HTML on GitHub">HTML</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/responsivecards/responsivecards.css" aria-label="Responsive cards CSS on GitHub">CSS</a>
+                </div>
+            </article>
+            <article class="panel" data-category="Controls" id="socialdropdown">
+                <iframe title="Social dropdown demo" src="socialdropdown/socialdropdown.html" loading="lazy"></iframe>
+                <h2>Social dropdown</h2>
+                <p>Open the menu with a tap or Enter, then tab through the profile links.</p>
+                <div class="links">
+                    <a href="socialdropdown/socialdropdown.html" aria-label="Open Social dropdown demo">Open demo →</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/socialdropdown/socialdropdown.html" aria-label="Social dropdown HTML on GitHub">HTML</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/socialdropdown/socialdropdown.css" aria-label="Social dropdown CSS on GitHub">CSS</a>
+                </div>
+            </article>
+            <article class="panel" data-category="Motion" id="rotatingborder">
+                <iframe title="Rotating border demo" src="rotatingborder/rotatingborder.html" loading="lazy"></iframe>
+                <h2>Rotating border</h2>
+                <p>Pause the two orbiting arcs. The monogram stays still as the border turns.</p>
+                <div class="links">
+                    <a href="rotatingborder/rotatingborder.html" aria-label="Open Rotating border demo">Open demo →</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/rotatingborder/rotatingborder.html" aria-label="Rotating border HTML on GitHub">HTML</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/rotatingborder/rotatingborder.css" aria-label="Rotating border CSS on GitHub">CSS</a>
+                </div>
+            </article>
+            <article class="panel" data-category="Controls" id="hoveranimation">
+                <iframe title="Expanding button demo" src="hoveranimation/hoveranimation.html" loading="lazy"></iframe>
+                <h2>Expanding button</h2>
+                <p>Hover, focus or tap to extend the fill. Activate the button to pin the effect.</p>
+                <div class="links">
+                    <a href="hoveranimation/hoveranimation.html" aria-label="Open Expanding button demo">Open demo →</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/hoveranimation/hoveranimation.html" aria-label="Expanding button HTML on GitHub">HTML</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/hoveranimation/hoveranimation.css" aria-label="Expanding button CSS on GitHub">CSS</a>
+                </div>
+            </article>
+            <article class="panel" data-category="Motion" id="loadinganimation">
+                <iframe title="Bouncing loader demo" src="loadinganimation/loadinganimation.html" loading="lazy"></iframe>
+                <h2>Bouncing loader</h2>
+                <p>Compare the three dots. A small delay gives each one a different rhythm.</p>
+                <div class="links">
+                    <a href="loadinganimation/loadinganimation.html" aria-label="Open Bouncing loader demo">Open demo →</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/loadinganimation/loadinganimation.html" aria-label="Bouncing loader HTML on GitHub">HTML</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/loadinganimation/loadinganimation.css" aria-label="Bouncing loader CSS on GitHub">CSS</a>
+                </div>
+            </article>
+            <article class="panel" data-category="Layout" id="collapsible-html">
+                <iframe title="Collapsible text demo" src="collapsible-html/collapsible-html.html" loading="lazy"></iframe>
+                <h2>Collapsible text</h2>
+                <p>Open the disclosure to read the answer. The browser manages its state.</p>
+                <div class="links">
+                    <a href="collapsible-html/collapsible-html.html" aria-label="Open Collapsible text demo">Open demo →</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/collapsible-html/collapsible-html.html" aria-label="Collapsible text HTML on GitHub">HTML</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/collapsible-html/collapsible-html.css" aria-label="Collapsible text CSS on GitHub">CSS</a>
+                </div>
+            </article>
+            <article class="panel" data-category="Controls" id="shadowbutton">
+                <iframe title="Shadow button demo" src="shadowbutton/shadowbutton.html" loading="lazy"></iframe>
+                <h2>Shadow button</h2>
+                <p>Press the button to lift it off the surface. Press again to lower it.</p>
+                <div class="links">
+                    <a href="shadowbutton/shadowbutton.html" aria-label="Open Shadow button demo">Open demo →</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/shadowbutton/shadowbutton.html" aria-label="Shadow button HTML on GitHub">HTML</a>
+                    <a href="https://github.com/davenull311/davenull311.github.io/blob/main/legacy/webcomponents/shadowbutton/shadowbutton.css" aria-label="Shadow button CSS on GitHub">CSS</a>
+                </div>
+            </article>
+        </div>
+    </main>
+</body>
+</html>

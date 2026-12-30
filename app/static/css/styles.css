@@ -1,42 +1,4 @@
-/* Local variable font. All weights share one request, with system fallbacks. */
-@font-face {
-  font-family: Manrope;
-  src: url("../fonts/manrope.woff2") format("woff2");
-  font-weight: 200 800;
-  font-display: swap;
-}
-
-/* Theme colors describe their role so every page, including the terminal,
-   can use the same accent and focus treatment. */
-:root {
-  color-scheme: light;
-  --canvas: #f4f7fc;
-  --surface: #fff;
-  --ink: #142542;
-  --body: #465873;
-  --muted: #536681;
-  --line: #dce4ef;
-  --accent: #235ad2;
-  --solid: #235ad2;
-  --tint: #edf4ff;
-  --sky: #edf5ff;
-  --shadow: 0 24px 64px -26px #203f7530, 0 3px 9px #223e6409;
-  --pad: clamp(1.3rem, 4.5vw, 3.75rem);
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --canvas: #0c1423;
-  --surface: #152239;
-  --ink: #f4f8ff;
-  --body: #cad6e9;
-  --muted: #adc0db;
-  --line: #354761;
-  --accent: #92b7ff;
-  --tint: #233654;
-  --sky: #1b3050;
-  --shadow: 0 24px 64px -24px #0007;
-}
+@import url("theme.css");
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -309,7 +271,25 @@ dd a:hover { text-decoration: underline; }
 
 /* Keep responsive cards useful even with a single project or long names. */
 .project { scroll-margin-top: 2rem; }
-.project + .project { margin-top: 3rem; }
+/* Single-entry projects share a row when space allows. A collection
+   like Local Business Websites always gets the full width. */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 2rem 1.25rem;
+}
+.showcase { grid-column: 1 / -1; }
+.interactive {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.interactive .button { margin-top: auto; }
+.project.interactive details { width: 100%; margin-top: 1.25rem; }
+.interactive summary { padding-bottom: 0; }
 .stack { display: flex; flex-wrap: wrap; gap: .6rem; list-style: none; padding: 0; margin: 1.25rem 0; }
 .stack li { background: var(--tint); color: var(--accent); font-size: .84rem; font-weight: 700; border-radius: .45rem; padding: .25rem .65rem; }
 .demo-list, .catalog {

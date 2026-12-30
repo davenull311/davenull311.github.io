@@ -1,0 +1,42 @@
+/* Minimal stage shared by the individual HTML files. Each demo supplies its
+   own colors and behavior. Native controls stay in the keyboard tab order. */
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--surface, #e8edff);
+    color: #17223d;
+    font: 600 1rem/1.45 system-ui, sans-serif;
+}
+main {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    align-content: center;
+    gap: 1rem;
+    padding: 1rem;
+}
+label, summary, input { cursor: pointer; }
+input { accent-color: #284cce; }
+:focus-visible { outline: 3px solid #1945d8; outline-offset: 4px; }
+
+/* Pause controls are native checkboxes, including in the standalone demos.
+   Scope the paused state to this document and include pseudo-elements. */
+.pause {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .4rem .8rem;
+    background: white;
+    border-radius: 2rem;
+    min-height: 44px;
+    color: #17223d;
+    font-size: .85rem;
+}
+.pause input { width: 1rem; height: 1rem; }
+main:has(.pause input:checked) * { animation-play-state: paused; }
+main:has(.pause input:checked) *::before,
+main:has(.pause input:checked) *::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .pause { display: none; }
+}

@@ -1,0 +1,39 @@
+/* Local variable font. All weights share one request, with system fallbacks. */
+@font-face {
+  font-family: Manrope;
+  src: url("../fonts/manrope.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* Theme colors describe their role so every page, including the terminal,
+   can use the same accent and focus treatment. */
+:root {
+  color-scheme: light;
+  --canvas: #f4f7fc;
+  --surface: #fff;
+  --ink: #142542;
+  --body: #465873;
+  --muted: #536681;
+  --line: #dce4ef;
+  --accent: #235ad2;
+  --solid: #235ad2;
+  --tint: #edf4ff;
+  --sky: #edf5ff;
+  --shadow: 0 24px 64px -26px #203f7530, 0 3px 9px #223e6409;
+  --pad: clamp(1.3rem, 4.5vw, 3.75rem);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0c1423;
+  --surface: #152239;
+  --ink: #f4f8ff;
+  --body: #cad6e9;
+  --muted: #adc0db;
+  --line: #354761;
+  --accent: #92b7ff;
+  --tint: #233654;
+  --sky: #1b3050;
+  --shadow: 0 24px 64px -24px #0007;
+}

@@ -83,6 +83,31 @@ class PortfolioTests(unittest.TestCase):
             for path in (self.root / folder.lstrip("/")).glob("*.html"):
                 self.assertIn("/projects#local-websites", self.pages[path].links)
 
+    def test_interactive_projects(self):
+        """Check both launch links and every file used outside the HTML markup."""
+        projects = self.pages[self.root / "projects/index.html"]
+        for name, entry in (("puzzle", "puzzle.html"), ("webcomponents", "index.html")):
+            path = f"legacy/{name}/{entry}"
+            self.assertIn("/" + path, projects.links)
+            self.assertIn(f"/projects/#{name}", self.pages[self.root / path].links)
+        for asset in ("pieces.js", "sounds/click.wav", "sounds/win.wav"):
+            self.assertTrue((self.root / "legacy/puzzle" / asset).is_file())
+        self.assertFalse((self.root / "legacy/index.html").exists())
+
+    def test_component_sources(self):
+        """Source links must point to tracked examples in the published layout."""
+        gallery = self.pages[self.root / "legacy/webcomponents/index.html"]
+        examples = sorted((self.root / "legacy/webcomponents").glob("*/*.html"))
+        self.assertEqual(len(examples), 9)
+        for demo in examples:
+            relative = demo.relative_to(self.root / "legacy/webcomponents").as_posix()
+            # Each demo has one preview and one standalone link.
+            self.assertEqual(gallery.links.count(relative), 2)
+            for path in (demo, demo.with_suffix(".css")):
+                source = path.relative_to(self.root).as_posix()
+                self.assertIn(f"{Config.REPOSITORY}/blob/main/{source}", gallery.links)
+                self.assertEqual(path.read_bytes(), (Path(__file__).resolve().parents[1] / source).read_bytes())
+
     def test_downloads(self):
         card = (self.root / "contact/dave-null.vcf").read_bytes()
         self.assertTrue(card.endswith(b"END:VCARD\r\n"))

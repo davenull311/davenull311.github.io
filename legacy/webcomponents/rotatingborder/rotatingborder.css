@@ -1,33 +1,23 @@
-body{
-    --bg-clr:#131313;
-    background-color: var(--bg-clr);
-}
-
-.img-wrapper{
-    max-width: 150px;
+body { --surface: #17223d; }
+.img-wrapper {
+    display: grid;
+    place-items: center;
     position: relative;
-}
-
-.img-wrapper img{
-    width: 100%;
-    display: block;
+    width: 6rem;
+    aspect-ratio: 1;
+    margin: .8rem;
     border-radius: 50%;
+    font: bold 2.3rem monospace;
+    background: white;
 }
-
-.img-wrapper::before{
+/* Rotate only the outer ring and leave the initials upright. */
+.img-wrapper::before {
     content: "";
     position: absolute;
-    inset: -15px;
-    border: 6px solid var(--bg-clr);
-    border-top-color: #fff;
-    border-bottom-color: #ababab;
+    inset: -.8rem;
+    border: .32rem solid transparent;
+    border-block-color: #81adff #ffc483;
     border-radius: 50%;
-    z-index: -1;
     animation: spin 3s linear infinite;
 }
-
-@keyframes spin{
-    to{
-        transform: rotate(360deg);
-    }
-}
+@keyframes spin { to { transform: rotate(360deg); } }

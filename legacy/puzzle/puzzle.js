@@ -1,500 +1,398 @@
-// const { format } = require("path");
+import { boardPaths, capture, drawBoard, drawPiece, makePieces } from './pieces.js';
 
-// Global variables
-let VIDEO = null;
-let CANVAS = null;
-let CONTEXT = null;
-let SCALER = 0.75;                                                          // Sets percent of screen the image takes up
-let SIZE = {x: 0, y: 0, width: 0, height: 0, rows: 3, columns: 3};          // X, y, width and height set dynamically with 'setDifficulty' function - DO NOT ADJUST HERE
-let PIECES = [];
-let SELECTED_PIECE = null;
-let START_TIME = null;
-let END_TIME = null;
+const byId = id => document.getElementById(id);
+const board = byId('puzzleCanvas');
+const targets = byId('targets');
+const tray = byId('tray');
+const status = byId('status');
+const settings = byId('settings');
+const setup = byId('setup');
+const compact = matchMedia('(max-width: 46rem)');
+const frame = document.createElement('canvas');
+frame.width = frame.height = board.width = board.height = 1080;
 
-// Define game sounds
-let CLICK_SOUND = new Audio('sounds/click.wav');
-CLICK_SOUND.volume = 0.2;
-let WIN_SOUND = new Audio('sounds/win.wav');
-WIN_SOUND.volume = 0.2;
-
-function main(){
-// Initialize canvas and context, set canvas size
-    CANVAS = document.getElementById("puzzleCanvas");
-    CONTEXT = CANVAS.getContext("2d");
-    
-// Add event listeners to the Canvas for drag/drop functionality
-    addEventListeners();
-
-// Initialize camera, create function to play video from source
-    let promise = navigator.mediaDevices.getUserMedia({video:true});
-    promise.then (function(signal){
-        VIDEO = document.createElement("video");
-        VIDEO.srcObject = signal;
-        VIDEO.play();
-
-        VIDEO.onloadeddata = function(){
-            handleResize();
-            window.addEventListener('resize',handleResize);
-            initializePieces(SIZE.rows, SIZE.columns);
-            updateGame();
-        }
-
-// Deal with errors, i.e. no web came or denied privileges...
-    }).catch (function(err){
-        alert("Camera error: " +err);
-    });
-    
+const click = new Audio('sounds/click.wav');
+const win = new Audio('sounds/win.wav');
+function play(sound) {
+    if (!byId('sound').checked) return;
+    sound.volume = .2;
+    sound.currentTime = 0;
+    // Browser media policies must never block a move or completion.
+    sound.play().catch(() => {});
 }
 
-function setDifficulty(){
-    let diff = document.getElementById("difficulty").value;
-    switch(diff){
-        case "easy":
-            initializePieces(3,3);
-            break;
-        case "medium":
-            initializePieces(5,5);
-            break;
-        case "hard":
-            initializePieces(10,10);
-            break;
-        case "insane":
-            initializePieces(20,20);
-            break;
+// IDs are row-major solution indices. Keep only unplaced IDs in the tray.
+// Rebuilding a page of thumbnails never changes the board or the timer.
+let size = 3;
+let pieces = [];
+let paths;
+let remaining = [];
+let page = 0;
+let selected = null;
+let drag = null;
+let started;
+let timer;
+let camera;
+let animation;
+let pending;
+
+function updateTime() {
+    const seconds = Math.floor((performance.now() - started) / 1000);
+    const pad = n => String(n).padStart(2, '0');
+    byId('time').textContent = pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60);
+}
+
+function draw() {
+    if (!paths) return;
+    drawBoard(board, frame, paths, size, byId('guide').checked);
+    for (const canvas of tray.querySelectorAll('canvas')) {
+        drawPiece(canvas, frame, pieces[canvas.parentElement.dataset.id], size);
     }
 }
 
-function restart(){
-    START_TIME = new Date().getTime();
-    END_TIME = null;
-    randomizePieces();
-    document.getElementById("menuItems").style.display = "none";
-}
-
-function updateTime(){
-    let now = new Date().getTime();
-    if(START_TIME != null){
-        if(END_TIME != null){
-            document.getElementById("time").innerHTML = formatTime(END_TIME - START_TIME);
-        } else {
-            document.getElementById("time").innerHTML = formatTime(now - START_TIME);
-        }
+function showTray() {
+    const count = compact.matches ? 3 : 9;
+    const pages = Math.max(1, Math.ceil(remaining.length / count));
+    page = Math.min(page, pages - 1);
+    byId('previous').disabled = page === 0;
+    byId('next').disabled = page === pages - 1;
+    byId('page').textContent = (page + 1) + ' / ' + pages;
+    byId('progress').textContent = (pieces.length - remaining.length) + ' / ' + pieces.length + ' placed';
+    tray.replaceChildren();
+    for (const id of remaining.slice(page * count, (page + 1) * count)) {
+        const button = document.createElement('button');
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 256;
+        button.dataset.id = id;
+        button.setAttribute('aria-label', 'Piece ' + (id + 1));
+        button.setAttribute('aria-pressed', String(id === selected));
+        button.append(canvas);
+        tray.append(button);
     }
+    draw();
 }
 
-function isComplete(){
-    for (let i = 0; i < PIECES.length; i++){
-        if(PIECES[i].correct == false){
-            return false;
-        }
+function focusCell(id) {
+    // One tab stop for the whole board, even with 400 destinations.
+    targets.querySelector('[tabindex="0"]').tabIndex = -1;
+    const cell = targets.children[id];
+    cell.tabIndex = 0;
+    cell.focus();
+}
+
+function choose(id) {
+    selected = id;
+    targets.querySelector('.hint')?.classList.remove('hint');
+    byId('hint').disabled = id === null;
+    for (const button of tray.children) {
+        button.setAttribute('aria-pressed', String(Number(button.dataset.id) === id));
     }
-    return true;
+    if (id === null) return;
+    if (started === undefined) {
+        started = performance.now();
+        timer = setInterval(updateTime, 250);
+    }
+    status.textContent = 'Piece ' + (id + 1) + ' selected. Choose a spot on the board.';
 }
 
-function formatTime(milliseconds){
-    let seconds = Math.floor(milliseconds / 1000);
-    let s = Math.floor(seconds % 60);
-    let m = Math.floor((seconds % (60 * 60)) / 60);
-    let h = Math.floor((seconds % (60 * 60 * 24)) / (60 * 60));
-
-    let formattedTime = h.toString().padStart(2,'0');
-    formattedTime += ":";
-    formattedTime += m.toString().padStart(2,'0');
-    formattedTime += ":";
-    formattedTime += s.toString().padStart(2,'0');
-
-    return formattedTime;
+function startGame(source) {
+    stopCamera();
+    clearInterval(timer);
+    started = undefined;
+    byId('time').textContent = '00:00';
+    size = Number(byId('difficulty').value);
+    byId('level').textContent = byId('difficulty').selectedOptions[0].text;
+    byId('result').hidden = true;
+    pieces = makePieces(size);
+    paths = boardPaths(pieces);
+    remaining = pieces.map(piece => piece.id);
+    // Fisher–Yates gives every possible tray order equal probability.
+    for (let i = remaining.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+    }
+    targets.replaceChildren();
+    targets.style.setProperty('--size', size);
+    for (const piece of pieces) {
+        const cell = document.createElement('button');
+        cell.tabIndex = piece.id === 0 ? 0 : -1;
+        cell.dataset.id = piece.id;
+        cell.setAttribute('aria-label', 'Row ' + (piece.row + 1) + ', column ' + (piece.col + 1));
+        targets.append(cell);
+    }
+    page = 0;
+    choose(null);
+    capture(frame, source);
+    showTray();
+    if (source instanceof HTMLVideoElement) runCamera(source);
+    status.textContent = 'Drag a piece onto the board, or tap a piece and then its spot.';
 }
 
-function addEventListeners(){
-// Event listeners for drag/drop functionality
-    CANVAS.addEventListener("mousedown", onMouseDown);
-    CANVAS.addEventListener("mousemove", onMouseMove);
-    CANVAS.addEventListener("mouseup", onMouseUp);
-    CANVAS.addEventListener("touchstart", onTouchStart);
-    CANVAS.addEventListener("touchmove", onTouchMove);
-    CANVAS.addEventListener("touchend", onTouchEnd);
-}
-
-function onMouseDown(evt){
-    const imgData = CONTEXT.getImageData(evt.x, evt.y, 1, 1);
-    if(imgData.data[3] == 0){
+function place(cell, keyboard) {
+    if (!remaining.length) return;
+    if (selected === null) {
+        status.textContent = 'Select a piece from the tray first.';
         return;
     }
-    const clickedColor = "rgb(" + imgData.data[0] + "," + imgData.data[1] + "," + imgData.data[2] + ")";
-    
-    // SELECTED_PIECE = getPressedPieceByColor(evt,clickedColor);
-    SELECTED_PIECE = getPressedPiece(evt);
-    
-    if(SELECTED_PIECE!=null){
-        const index = PIECES.indexOf(SELECTED_PIECE);
-        if (index > -1){
-            PIECES.splice(index,1);
-            PIECES.push(SELECTED_PIECE);
-        }
-        SELECTED_PIECE.offset = {
-            x: evt.x-SELECTED_PIECE.x,
-            y: evt.y-SELECTED_PIECE.y
-        }
-        SELECTED_PIECE.correct = false;
+    if (!cell || Number(cell.dataset.id) !== selected) {
+        status.textContent = 'That piece fits elsewhere. Try again or use Hint.';
+        return;
+    }
+    pieces[selected].placed = true;
+    paths = boardPaths(pieces);
+    cell.setAttribute('aria-label', cell.getAttribute('aria-label') + ', filled');
+    remaining.splice(remaining.indexOf(selected), 1);
+    choose(null);
+    showTray();
+    if (remaining.length) {
+        play(click);
+        status.textContent = 'It fits! ' + remaining.length + ' left.';
+        if (keyboard) tray.firstElementChild.focus();
+    } else {
+        clearInterval(timer);
+        updateTime();
+        stopCamera();
+        play(win);
+        status.textContent = 'Puzzle complete in ' + byId('time').textContent + '! Choose New game to play again.';
+        byId('result').hidden = false;
+        byId('result').querySelector('p').textContent = pieces.length + ' pieces in ' + byId('time').textContent;
+        if (keyboard) byId('again').focus();
     }
 }
 
-function onTouchStart(evt){
-    let loc = {x: evt.touches[0].clientX,
-        y: evt.touches[0].clientY};
-    onMouseDown(loc);
+function changePage(delta) {
+    choose(null);
+    page += delta;
+    showTray();
+    status.textContent = 'Choose a piece on this page.';
+}
+byId('previous').onclick = () => changePage(-1);
+byId('next').onclick = () => changePage(1);
+byId('guide').onchange = draw;
+byId('hint').onclick = () => {
+    if (selected === null) return;
+    const { row, col } = pieces[selected];
+    targets.children[selected].classList.add('hint');
+    status.textContent = 'Try row ' + (row + 1) + ', column ' + (col + 1) + '.';
+    focusCell(selected);
+};
+
+// Native clicks cover tap, mouse and assistive technology. Move keyboard
+// focus to the board after selection to avoid tabbing through the entire tray.
+tray.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    choose(Number(button.dataset.id));
+    if (event.detail === 0) focusCell(Number(targets.querySelector('[tabindex="0"]').dataset.id));
+});
+targets.addEventListener('click', event => {
+    if (!event.target.matches('button')) return;
+    const keyboard = event.detail === 0;
+    place(keyboard ? event.target : destination(event), keyboard);
+});
+targets.addEventListener('keydown', event => {
+    const { row, col, id } = pieces[event.target.dataset.id];
+    const moves = {
+        ArrowLeft: col > 0 ? -1 : 0,
+        ArrowRight: col < size - 1 ? 1 : 0,
+        ArrowUp: row > 0 ? -size : 0,
+        ArrowDown: row < size - 1 ? size : 0,
+    };
+    if (Object.hasOwn(moves, event.key)) {
+        event.preventDefault();
+        focusCell(id + moves[event.key]);
+    }
+});
+
+// A curved tab can extend into the neighboring button. Accept a pointer
+// inside the selected piece's true outline as well as its rectangular cell.
+// Canvas hit tests take backing-store pixels, not viewport coordinates.
+function destination({ clientX, clientY }) {
+    const cell = document.elementFromPoint(clientX, clientY)?.closest('#targets button');
+    if (!cell || selected === null) return cell;
+    const rect = board.getBoundingClientRect();
+    const x = (clientX - rect.left) * board.width / rect.width;
+    const y = (clientY - rect.top) * board.height / rect.height;
+    return board.getContext('2d').isPointInPath(pieces[selected].target, x, y)
+        ? targets.children[selected] : cell;
 }
 
-function onTouchMove(evt){
-    let loc = {x: evt.touches[0].clientX,
-        y: evt.touches[0].clientY};
-    onMouseMove(loc);
+// Capture on the piece, not the document. Short gestures still generate a
+// normal click. The ghost is transparent to hit testing, so elementFromPoint
+// finds the actual destination even after the pointer leaves the tray.
+function cancelDrag() {
+    drag?.ghost?.remove();
+    targets.querySelector('.over')?.classList.remove('over');
+    drag = null;
 }
+tray.addEventListener('pointerdown', event => {
+    const button = event.target.closest('button');
+    if (!button || !event.isPrimary || event.button !== 0) return;
+    button.setPointerCapture(event.pointerId);
+    drag = { button, pointer: event.pointerId, x: event.clientX, y: event.clientY };
+});
+tray.addEventListener('pointermove', event => {
+    if (event.pointerId !== drag?.pointer) return;
+    const { clientX: x, clientY: y } = event;
+    if (!drag.ghost) {
+        if (Math.hypot(x - drag.x, y - drag.y) < 6) return;
+        choose(Number(drag.button.dataset.id));
+        const ghost = document.createElement('canvas');
+        ghost.width = ghost.height = 256;
+        ghost.className = 'dragging';
+        ghost.style.width = ghost.style.height = Math.max(60, board.clientWidth / size * 1.55) + 'px';
+        drawPiece(ghost, frame, pieces[selected], size);
+        document.body.append(ghost);
+        drag.ghost = ghost;
+    }
+    drag.ghost.style.left = x + 'px';
+    drag.ghost.style.top = y + 'px';
+    targets.querySelector('.over')?.classList.remove('over');
+    destination(event)?.classList.add('over');
+});
+tray.addEventListener('pointerup', event => {
+    if (event.pointerId !== drag?.pointer || !drag.ghost) return;
+    const cell = destination(event);
+    cancelDrag();
+    if (cell) place(cell, false);
+});
+tray.addEventListener('lostpointercapture', cancelDrag);
+window.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || settings.open || selected === null) return;
+    cancelDrag();
+    tray.querySelector('[aria-pressed="true"]')?.focus();
+    choose(null);
+    status.textContent = 'Selection cleared.';
+});
+// Recalculate seam thickness even when a resize stays within one breakpoint.
+new ResizeObserver(draw).observe(board);
+compact.addEventListener('change', () => {
+    cancelDrag();
+    page = Math.floor(Math.max(0, remaining.indexOf(selected)) / (compact.matches ? 3 : 9));
+    showTray();
+});
 
-function onTouchEnd(){
-    onMouseUp();
+// Still images redraw only on interaction. Video refreshes at most 24 fps.
+// When the camera stops, the last captured frame remains playable.
+function release(video) {
+    for (const track of video?.srcObject?.getTracks() ?? []) track.stop();
+    if (video) video.srcObject = null;
 }
+function stopCamera() {
+    cancelAnimationFrame(animation);
+    release(camera);
+    camera = null;
+    byId('stop').hidden = true;
+}
+function freezeCamera() {
+    if (!camera) return;
+    stopCamera();
+    status.textContent = 'Camera stopped. Keep playing with the last picture.';
+}
+function runCamera(video) {
+    camera = video;
+    byId('stop').hidden = false;
+    video.srcObject.getVideoTracks()[0].addEventListener('ended', freezeCamera, { once: true });
+    let last = 0;
+    function refresh(now) {
+        if (camera !== video) return;
+        if (now - last >= 1000 / 24 && video.readyState >= 2) {
+            capture(frame, video);
+            draw();
+            last = now;
+        }
+        animation = requestAnimationFrame(refresh);
+    }
+    animation = requestAnimationFrame(refresh);
+}
+byId('stop').onclick = freezeCamera;
 
-function onMouseMove(evt){
-    if(SELECTED_PIECE!=null){
-        SELECTED_PIECE.x = evt.x-SELECTED_PIECE.offset.x;
-        SELECTED_PIECE.y = evt.y-SELECTED_PIECE.offset.y;
+// The current game survives a denied permission, bad image or cancelled
+// dialog. getUserMedia cannot be aborted, so release a late stream explicitly.
+function cancelRequest() {
+    release(pending?.video);
+    pending = null;
+    byId('start').disabled = false;
+}
+async function loadSource(request) {
+    const choice = setup.elements.source.value;
+    if (choice === 'camera') {
+        if (!navigator.mediaDevices?.getUserMedia) {
+            throw new Error('Camera access needs HTTPS or localhost. Choose a photo instead.');
+        }
+        const video = document.createElement('video');
+        video.muted = true;
+        video.playsInline = true;
+        request.video = video;
+        try {
+            video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            if (pending !== request) return release(video);
+            await video.play();
+            return video;
+        } catch {
+            throw new Error('Camera unavailable. Check permissions or choose a photo.');
+        }
+    }
+    let image = setup.querySelector('input:checked + img');
+    let url;
+    if (choice === 'file') {
+        const file = byId('photo').files[0];
+        if (!file) throw new Error('Choose a photo first.');
+        image = new Image();
+        url = URL.createObjectURL(file);
+        image.src = url;
+    }
+    try {
+        await image.decode();
+        return image;
+    } catch {
+        throw new Error('Could not open this picture. Choose another photo.');
+    } finally {
+        if (url) URL.revokeObjectURL(url);
     }
 }
 
-function onMouseUp(){
-    if(SELECTED_PIECE && SELECTED_PIECE.isClose()){
-        SELECTED_PIECE.snap();
-        if(isComplete() && END_TIME == null){
-            let now = new Date().getTime();
-            END_TIME = now;
-            WIN_SOUND.play();
-            showEndScreen();
-        }
-    }
-    SELECTED_PIECE = null;
-}
-
-function getPressedPiece(loc){
-    for(let i = PIECES.length - 1; i >= 0; i--){
-        if(loc.x > PIECES[i].x && loc.x < PIECES[i].x + PIECES[i].width && loc.y > PIECES[i].y && loc.y < PIECES[i].y + PIECES[i].height){
-            return PIECES[i];
-        }
-    }
-    return null;
-}
-
-function getPressedPieceByColor(loc,color){
-    for(let i = PIECES.length - 1; i >= 0; i--){
-        if(PIECES[i].color == color){
-            return PIECES[i];
-        }
-    }
-    return null;
-}
-
-function handleResize(){
-// Automatically resize the window and orientation of the canvas with change to the window
-    CANVAS.width = window.innerWidth;
-    CANVAS.height = window.innerHeight;    
-    
-    let resizer = SCALER*
-        Math.min(
-            window.innerWidth / VIDEO.videoWidth,
-            window.innerHeight / VIDEO.videoHeight
-        );
-// Size the incoming image to an optimal size, centered on the canvas, with room to move pieces            
-    SIZE.width = resizer * VIDEO.videoWidth;
-    SIZE.height = resizer * VIDEO.videoHeight;
-    SIZE.x = window.innerWidth/2 - SIZE.width/2;
-    SIZE.y = window.innerHeight/2 - SIZE.height/2;
-}
-
-function updateGame(){
-// Draw the video onto the HTML Canvas
-    CONTEXT.clearRect(0, 0, CANVAS.width, CANVAS.height);
-
-// Make background image transparent, print in the center of the Canvas
-    CONTEXT.globalAlpha=0.4;
-    CONTEXT.drawImage(VIDEO, SIZE.x, SIZE.y, SIZE.width, SIZE.height);
-// Reset transparency so pieces appear normally
-    CONTEXT.globalAlpha=1;
-
-    for (let i = 0; i < PIECES.length; i++){
-        PIECES[i].draw(CONTEXT);
-    }
-
-    updateTime();
-    window.requestAnimationFrame(updateGame);
-
-}
-
-function getRandomColor(){
-    const red = Math.floor(Math.random()*255);
-    const green = Math.floor(Math.random()*255);
-    const blue = Math.floor(Math.random()*255);
-    return "rgb(" + red + "," + green + "," + blue + ")";
-}
-
-function initializePieces(rows, cols){
-// Set the number of rows and columns in the global SIZE variable
-    SIZE.rows = rows;
-    SIZE.columns = cols;
-
-// Initialize the puzzle pieces, iterate through the rows (i) and columns (j)
-    PIECES = [];
-    const uniqueRandomColors = [];
-    for (let i = 0; i < SIZE.rows; i++){
-        for (let j = 0; j < SIZE.columns; j++){
-            let color = getRandomColor();
-            while(uniqueRandomColors.includes(color)){
-                color = getRandomColor();
-            }
-            PIECES.push(new Piece(i,j,color));
-        }
-    }
-
-    let count = 0;
-    for (let i = 0; i < SIZE.rows; i++){
-        for (let j = 0; j < SIZE.columns; j++){
-            const piece = PIECES[count];
-            if(i == SIZE.rows-1){
-                piece.bottom = null;
-            }else{
-                const sign = (Math.random()-0.5) < 0? -1:1;
-                piece.bottom = sign* (Math.random()*0.4+0.3);
-            }
-
-            if(j == SIZE.columns-1){
-                piece.right = null;
-            }else{
-                const sign = (Math.random()-0.5) <0? -1:1;
-                piece.right = sign* (Math.random()*0.4+0.3);
-            }
-
-            if(j == 0){
-                piece.left = null;
-            }else{
-                piece.left = -PIECES[count - 1].right;
-            }
-
-            if(i == 0){
-                piece.top = null;
-            }else{
-                piece.top = -PIECES[count-SIZE.columns].bottom;
-            }
-            count++;
-        }
+async function begin() {
+    const request = {};
+    pending = request;
+    byId('start').disabled = true;
+    byId('error').textContent = '';
+    try {
+        const source = await loadSource(request);
+        if (pending !== request) return;
+        startGame(source);
+        pending = null; // Ownership of a successful stream passes to runCamera.
+        settings.close();
+    } catch (error) {
+        if (pending !== request) return;
+        release(request.video);
+        pending = null;
+        byId('error').textContent = error.message;
+        if (!settings.open) status.textContent = error.message + ' Select New game to retry.';
+    } finally {
+        if (!pending) byId('start').disabled = false;
     }
 }
+byId('new-game').onclick = () => {
+    byId('error').textContent = '';
+    settings.showModal();
+};
+byId('again').onclick = () => byId('new-game').click();
+byId('cancel').onclick = () => settings.close();
+settings.addEventListener('close', cancelRequest);
+setup.onchange = event => {
+    cancelRequest();
+    if (event.target === byId('photo')) setup.elements.source.value = 'file';
+};
+setup.onsubmit = event => {
+    event.preventDefault();
+    begin();
+};
+window.addEventListener('pagehide', () => {
+    cancelRequest();
+    freezeCamera();
+});
 
-function randomizePieces(){
-// Place the pieces in random locations on the screen, like a puzzle on a table
-    for (let i = 0; i < PIECES.length; i++){
-        let loc = {
-            x:Math.random() * (CANVAS.width - PIECES[i].width),
-            y:Math.random() * (CANVAS.height - PIECES[i].height)
-        }
-        PIECES[i].x = loc.x;
-        PIECES[i].y = loc.y;
-        PIECES[i].correct = false;
-    }
-}
-
-class Piece {
-    constructor(rowIndex, colIndex, color){
-        this.rowIndex = rowIndex;
-        this.colIndex = colIndex;
-        this.width = SIZE.width / SIZE.columns;                             // Sets piece width to total width / number of columns
-        this.height = SIZE.height / SIZE.rows;                              // Sets piece height to total height / number of rows
-        this.x = SIZE.x + SIZE.width * this.colIndex / SIZE.columns;        // Sets x coordinate in order (will change)
-        this.y = SIZE.y + SIZE.height * this.rowIndex / SIZE.rows;          // Sets y coordinate in order (will change)
-        this.xCorrect = this.x;                                             // Save the xCorrect value at initiation
-        this.yCorrect = this.y;                                             // Save the yCorrect value at initiation
-        this.correct = true;                                                // Assigns a "correct" place for each piece
-        this.color = color;                                                 // Allows tabs to be used to move pieces
-    }
-
-    draw (context, useCam = true){
-        context.beginPath();
-
-// Draw video into the pieces
-        
-        // set puzzle tab dimensions
-        const size = Math.min(this.width, this.height);
-        const neck = 0.1 * size;
-        const tabWidth = 0.2 * size;
-        const tabHeight = 0.2 * size;
-
-        // draw tabs on the pieces
-        // context.rect(this.x, this.y, this.width, this.height);
-        // from top left
-        context.moveTo(this.x, this.y); 
-        // to top right
-        if(this.top){
-            context.lineTo(this.x + this.width * Math.abs(this.top) - neck, this.y);
-            context.bezierCurveTo(
-                this.x + this.width * Math.abs(this.top) - neck,
-                this.y - tabHeight * Math.sign(this.top) * 0.2,
-
-                this.x + this.width * Math.abs(this.top) - tabWidth,
-                this.y - tabHeight * Math.sign(this.top),
-
-                this.x + this.width * Math.abs(this.top),
-                this.y - tabHeight * Math.sign(this.top)
-            );
-            context.bezierCurveTo(
-                this.x + this.width * Math.abs(this.top) + tabWidth,
-                this.y - tabHeight * Math.sign(this.top),
-
-                this.x + this.width * Math.abs(this.top) + neck,
-                this.y - tabHeight * Math.sign(this.top) * 0.2,
-
-                this.x + this.width * Math.abs(this.top) + neck,
-                this.y
-            );
-            
-            context.lineTo(this.x + this.width * Math.abs(this.top) + neck, this.y);
-        }
-        context.lineTo(this.x + this.width, this.y); 
-
-        // to bottom right
-        if(this.right){
-            context.lineTo(this.x + this.width, this.y + this.height * Math.abs(this.right) - neck);
-            context.bezierCurveTo(
-                this.x + this.width - tabHeight * Math.sign(this.right) * 0.2,
-                this.y + this.height * Math.abs(this.right) - neck,
-
-                this.x + this.width - tabHeight * Math.sign(this.right),
-                this.y + this.height * Math.abs(this.right) - tabWidth,
-
-                this.x + this.width - tabHeight * Math.sign(this.right),
-                this.y + this.height * Math.abs(this.right)
-            );
-            context.bezierCurveTo(
-                this.x + this.width - tabHeight * Math.sign(this.right),
-                this.y + this.height * Math.abs(this.right) + tabWidth,
-
-                this.x + this.width - tabHeight * Math.sign(this.right) * 0.2,
-                this.y + this.height * Math.abs(this.right) + neck,
-
-                this.x + this.width,
-                this.y + this.height * Math.abs(this.right) + neck
-            );
-            context.lineTo(this.x + this.width, this.y + this.height * Math.abs(this.right) + neck);
-        }
-        context.lineTo(this.x + this.width, this.y + this.height); 
-
-        // to bottom left
-        if(this.bottom){
-            context.lineTo(this.x + this.width * Math.abs(this.bottom) + neck, this.y + this.height);
-            context.bezierCurveTo(
-                this.x + this.width * Math.abs(this.bottom) + neck,
-                this.y + this.height + tabHeight * Math.sign(this.bottom) * 0.2,
-
-                this.x + this.width * Math.abs(this.bottom) + tabWidth,
-                this.y + this.height + tabHeight * Math.sign(this.bottom),
-
-                this.x + this.width * Math.abs(this.bottom),
-                this.y + this.height + tabHeight * Math.sign(this.bottom)
-            );
-            context.bezierCurveTo(
-                this.x + this.width * Math.abs(this.bottom) - tabWidth,
-                this.y + this.height + tabHeight * Math.sign(this.bottom),
-
-                this.x + this.width * Math.abs(this.bottom) - neck,
-                this.y + this.height + tabHeight * Math.sign(this.bottom) * 0.2,
-
-                this.x + this.width * Math.abs(this.bottom) - neck,
-                this.y + this.height
-            );
-            context.lineTo(this.x + this.width * Math.abs(this.bottom) - neck, this.y + this.height);
-        }
-        context.lineTo(this.x, this.y + this.height); 
-        // to top left
-        if(this.left){
-            context.lineTo(this.x, this.y + this.height * Math.abs(this.left) + neck);
-            context.bezierCurveTo(
-                this.x + tabHeight * Math.sign(this.left) * 0.2,
-                this.y + this.height * Math.abs(this.left) + neck,
-
-                this.x + tabHeight * Math.sign(this.left),
-                this.y + this.height * Math.abs(this.left) + tabWidth,
-
-                this.x + tabHeight * Math.sign(this.left),
-                this.y + this.height * Math.abs(this.left)
-            );
-            context.bezierCurveTo(
-                this.x + tabHeight * Math.sign(this.left),
-                this.y + this.height * Math.abs(this.left) - tabWidth,
-
-                this.x + tabHeight * Math.sign(this.left) * 0.2,
-                this.y + this.height * Math.abs(this.left) - neck,
-
-                this.x,
-                this.y + this.height * Math.abs(this.left) - neck
-            );
-            context.lineTo(this.x, this.y + this.height * Math.abs(this.left) - neck);
-        }
-        context.lineTo(this.x, this.y); 
-
-        context.save();
-        context.clip();
-
-        const scaledTabHeight = Math.min(VIDEO.videoWidth / SIZE.columns, VIDEO.videoHeight / SIZE.rows) * tabHeight / size;
-        
-        if(useCam){
-            context.drawImage(VIDEO,
-                this.colIndex * VIDEO.videoWidth / SIZE.columns - scaledTabHeight,
-                this.rowIndex * VIDEO.videoHeight / SIZE.rows - scaledTabHeight,
-                VIDEO.videoWidth / SIZE.columns + scaledTabHeight * 2,
-                VIDEO.videoHeight / SIZE.rows + scaledTabHeight * 2,
-                this.x - tabHeight,
-                this.y - tabHeight,
-                this.width + tabHeight * 2,
-                this.height + tabHeight * 2
-            );
-        }else{
-            context.fillStyle = this.color;
-            context.fillRect(this.x - tabHeight, this.y - tabHeight,
-                this.width + tabHeight * 2, this.height + tabHeight * 2);
-        }
-        context.restore();
-
-        context.stroke();
-    }
-
-    isClose(){
-        if(distance({x: this.x, y: this.y}, {x: this.xCorrect, y: this.yCorrect}) < this.width / 3){
-            return true;
-        }
-        return false;
-    }
-
-    snap(){
-        this.x = this.xCorrect;
-        this.y = this.yCorrect;
-        this.correct = true;
-        CLICK_SOUND.play();
-    }
-
-}
-
-function distance(p1,p2){
-    return Math.sqrt(
-        (p1.x-p2.x) * (p1.x-p2.x) + 
-        (p1.y-p2.y) * (p1.y-p2.y));
-}
-
-function showEndScreen(){
-    const time = Math.floor((END_TIME - START_TIME) / 1000);
-    document.getElementById("scoreValue").innerHTML="Time: " + time + " seconds";
-    document.getElementById("endScreen").style.display="block";
-}
-
-function showMenu(){
-    document.getElementById("endScreen").style.display="none";
-    document.getElementById("menuItems").style.display="block";
-
-}
+// Never prompt for permission on load, including after a form-state restore.
+setup.reset();
+begin();

@@ -1,62 +1,29 @@
-.hover_button{
+body { --surface: #ffebec; }
+.hover_button {
     display: flex;
     align-items: center;
-    color: #fff;
-    background: none;
-    border: none;
-    padding: 12px 18px;
+    gap: 1rem;
+    cursor: pointer;
     position: relative;
+    isolation: isolate;
+    background: none;
+    border: 0;
+    color: #59142b;
+    font: inherit;
+    padding: 1rem 1.25rem;
 }
-
-.hover_button:before{
+/* A negative z-index stays within the button's isolated stacking context. */
+.hover_button::before {
     content: "";
     position: absolute;
-    top: 50%;
-    transform: translateY(-50%)
-    translateX(calc(100% + 4px));
-    width: 45px;
-    height: 45px;
-    background: #dc143c;
-    border-radius: 50px;
-    transition: transform .25s .25s cubic-bezier(0,0,0.5,2), width .25s cubic-bezier(0,0,m0.5,2);
+    inset: 0 auto 0 0;
+    width: 3.5rem;
+    background: #ffabb8;
+    border-radius: 2rem;
+    transition: width .3s cubic-bezier(0, 0, .5, 1.25);
     z-index: -1;
 }
-
-.hover_button::before{
-    width: 100%;
-    transform: translateY(-50%)
-    translateX(-18px);
-    transition: transform .25s cubic-bezier(0,0,0.5,2), width .25s .25s cubic-bezier(0,0,0.5,2);
-}
-
-.hover_button i{
-    margin-left: 5px;
-    transition: transform .25s .4s cubic-bezier(0,0,0.5,2);
-}
-
-.hover_button:hover i{
-    transform: translateX(3px);
-}
-
-
-
-.btn{
-    height: 64px;
-}
-
-.btn:: before{
-    content: '';
-    display: block;
-    position: absolute;
-    inset: 0;
-    height: 64px;
-    width: 64px;
-    border-radius: 32px;
-    z-index: -1;
-    background: #aef0d6;
-    transition: width 200ms;
-}
-
-.btn:is(:hover,:focus)::before{
-    width: 100%;
-}
+.hover_button span { transition: transform .3s; }
+.hover_button:is(:hover, :focus-visible, [aria-pressed="true"])::before { width: 100%; }
+.hover_button:is(:hover, :focus-visible, [aria-pressed="true"]) span { transform: translateX(.35rem); }
+.hover_button[aria-pressed="true"]::before { background: #ff849a; }

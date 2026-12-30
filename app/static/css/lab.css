@@ -1,0 +1,46 @@
+@import url("theme.css");
+
+/* Shared frame for the two standalone projects. Keep rules for the embedded
+   examples in their own documents so the portfolio cannot style their controls. */
+:root {
+    font: 500 100%/1.5 Manrope, system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--canvas);
+}
+* { box-sizing: border-box; }
+body, h1, h2, p { margin: 0; }
+main, nav { width: min(92%, var(--measure, 1160px)); margin-inline: auto; }
+main { padding-block: clamp(1.25rem, 4vw, 3rem) 3rem; }
+header { background: var(--surface); border-bottom: 1px solid var(--line); }
+nav, .brand, .row { display: flex; align-items: center; gap: .75rem; }
+nav, .row { justify-content: space-between; flex-wrap: wrap; }
+nav { min-height: 4.25rem; padding-block: .5rem; }
+nav a { color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; }
+.brand { font-size: 1.07rem; font-weight: 750; letter-spacing: -.035em; }
+.brand img { background: white; border-radius: .5rem; padding: .25rem; }
+a { color: var(--accent); font-weight: 650; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: .22em; }
+a, button, select, label { touch-action: manipulation; }
+button, select {
+    cursor: pointer;
+    background: var(--surface);
+    color: inherit;
+    border: 1px solid var(--line);
+    border-radius: .65rem;
+    font: 700 .94rem/1.25 Manrope, system-ui, sans-serif;
+    min-height: 44px;
+    padding: .5rem .9rem;
+}
+button:hover:enabled, select:hover { border-color: var(--accent); color: var(--accent); }
+button:disabled { cursor: default; opacity: .48; }
+button[aria-pressed="true"], button[aria-pressed="true"]:hover, button.primary {
+    background: var(--solid);
+    border-color: var(--solid);
+    color: white;
+}
+button.primary:hover:enabled { background: #173591; color: white; }
+:focus-visible { outline: 3px solid #2856e2; outline-offset: 3px; }
+h1 { font-size: clamp(2.25rem, 5vw, 3.8rem); line-height: 1.08; letter-spacing: -.055em; }
+h2 { font-size: 1.25rem; line-height: 1.25; letter-spacing: -.025em; }
+p { color: var(--muted); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; }

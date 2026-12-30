@@ -1,10 +1,11 @@
 {% extends "page.html" %}
 {% from 'ui.html' import icon %}
 {% set page_title = 'Projects' %}
-{% block description %}Explore Dave Null’s portfolio, including five interactive local business website demos.{% endblock %}
+{% block description %}Explore Dave Null’s portfolio, including Puzzle, Web Components and five local business websites.{% endblock %}
 {% block body %}
+  <div class="project-grid">
   {% for project in projects %}
-    <section class="project" id="{{ project.id }}">
+    <section class="project {{ 'interactive' if project.entry else 'showcase' }}" id="{{ project.id }}">
       <h2>{{ project.title }}</h2>
       <p>{{ project.description }}</p>
       <ul class="stack" aria-label="Technologies">
@@ -13,7 +14,11 @@
 
       {# Resolve each demo from the existing public static tree. Keep explicit
          index.html links so Flask and GitHub Pages serve the same entry point. #}
-      {% if project.demos %}
+      {% if project.entry %}
+        <a class="button primary" href="{{ url_for(project.id ~ '.static', filename=project.entry) }}">
+          {{ project.action }} {{ icon('arrow') }}
+        </a>
+      {% elif project.demos %}
         <div class="demo-list">
           {% for slug, name, category in project.demos %}
             {% set folder = project.folder ~ '/' ~ slug ~ '/' %}
@@ -31,4 +36,5 @@
       {% endif %}
     </section>
   {% endfor %}
+  </div>
 {% endblock %}

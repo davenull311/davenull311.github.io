@@ -1,39 +1,22 @@
-.loader{
-    width: 120px;
-    height: 75px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
+.loader {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    justify-items: center;
+    gap: .8rem;
+    padding-top: 2.2rem;
 }
-
-.loader span{
-    font-size: 22px;
-    text-transform: uppercase;
-    margin: auto;
-}
-
-.ball{
-    width: 25px;
-    height: 25px;
+.loader span { grid-column: 1 / -1; }
+/* Stagger the same transform so layout and the status text stay still. */
+.ball {
+    width: 1.5rem;
+    aspect-ratio: 1;
     border-radius: 50%;
-    background-color: lightgray;
-    animation: bounce .5s alternate infinite;
+    background: #324aca;
+    animation: bounce .54s alternate infinite ease-in-out;
 }
-
-.ball:nth-child(2){
-    animation-delay: .16s;
-}
-
-.ball:nth-child(3){
-    animation-delay: .32s;
-}
-
-@keyframes bounce{
-    from{
-        transform: scaleX(1.25);
-    }
-    to{
-        transform: translateY(-50px) scaleX(1);
-    }
+.ball:nth-child(2) { animation-delay: .16s; background: #6852da; }
+.ball:nth-child(3) { animation-delay: .32s; background: #ac3c77; }
+@keyframes bounce {
+    from { transform: scale(1.2, .87); }
+    to { transform: translateY(-2rem); }
 }
